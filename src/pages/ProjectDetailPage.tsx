@@ -1,5 +1,5 @@
 import { Anchor, Container, Text, Title } from '@mantine/core';
-import { IconArrowLeft, IconBrandGithub, IconExternalLink, IconFileTypePdf } from '@tabler/icons-react';
+import { IconArrowLeft, IconArrowRight, IconBrandGithub, IconExternalLink, IconFileTypePdf } from '@tabler/icons-react';
 import { Link, useParams } from 'react-router-dom';
 import PlaceholderPage from '../components/PlaceholderPage';
 import SectionLabel from '../components/SectionLabel';
@@ -15,6 +15,7 @@ function ProjectDetailPage() {
 
   const overviewContent = project.overview ?? project.abstract;
   const hasResearchContent = overviewContent !== undefined && project.keyFindings !== undefined;
+  const nextProject = projects[(projects.indexOf(project) + 1) % projects.length];
 
   return (
     <Container size="lg" className={`project-detail-page${project.href === '/projects/vermont-data-collaborative' ? ' vdc-project-page' : ''}`}>
@@ -170,6 +171,13 @@ function ProjectDetailPage() {
           </article>
         )
       )}
+      <nav className="next-project-nav" aria-label="Project navigation">
+        <Anchor component={Link} to={nextProject.href} className="next-project-link">
+          <span className="next-project-label">Next project</span>
+          <span className="next-project-title">{nextProject.title}</span>
+          <IconArrowRight size={20} aria-hidden="true" />
+        </Anchor>
+      </nav>
     </Container>
   );
 }
