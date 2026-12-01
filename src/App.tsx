@@ -43,31 +43,30 @@ function HomePage() {
         <Container size="lg" className="hero-grid">
           <div className="hero-copy">
             <Title order={1} className="hero-title">
-              Making sense<br />of <em>complex data.</em>
+              Hello, I'm <em>Ian.</em>
             </Title>
             <Text className="hero-subtitle">
-              I'm Ian Sargent, a data professional working at the intersection
-              of statistical analysis, data engineering, and software development.
-              I like turning messy, complicated information into useful tools and insights.
+              An aspiring data professional skilled in statistical analysis, data engineering, and software development.
+              I like working with data to reveal stories.
             </Text>
             <Group gap="sm" mt={30} className="hero-actions">
               <Button component={Link} to="/projects" className="primary-button" rightSection={<IconArrowUpRight size={17} />}>
-                Explore my work
+                Projects
               </Button>
               <Button variant="subtle" color="navy" onClick={scrollToResume} rightSection={<IconArrowDown size={16} />}>
-                View résumé
+                Resume
               </Button>
             </Group>
             <Group gap={20} mt={34} className="social-links">
-              <Anchor href="https://github.com/" target="_blank" rel="noreferrer"><IconBrandGithub size={17} /> GitHub</Anchor>
-              <Anchor href="https://www.linkedin.com/" target="_blank" rel="noreferrer"><IconBrandLinkedin size={17} /> LinkedIn</Anchor>
+              <Anchor href="https://github.com/iansargent" target="_blank" rel="noreferrer"><IconBrandGithub size={17} /> GitHub</Anchor>
+              <Anchor href="https://www.linkedin.com/in/ian-sargent" target="_blank" rel="noreferrer"><IconBrandLinkedin size={17} /> LinkedIn</Anchor>
               <Anchor href="mailto:iansarge05@gmail.com"><IconMail size={17} /> Email</Anchor>
             </Group>
           </div>
 
           <div className="portrait-wrap">
             <div className="portrait-frame">
-              <img src={`${import.meta.env.BASE_URL}Ian_Sargent.jpg`} alt="Portrait of Ian Sargent" className="portrait" />
+              <img src={'public/Ian_Sargent.jpg'} alt="Portrait of Ian Sargent" className="portrait" />
             </div>
           </div>
         </Container>
@@ -76,19 +75,10 @@ function HomePage() {
         </button>
       </section>
 
-      <section className="intro-strip">
-        <Container size="lg" className="intro-inner">
-          <p>I work across the full data lifecycle — from <strong>raw data and statistical methods</strong> to <strong>production tools and clear communication.</strong></p>
-          <div className="skill-tags">
-            {['Python', 'SQL', 'Statistics', 'Data Engineering', 'React', 'Visualization'].map(tag => <span key={tag}>{tag}</span>)}
-          </div>
-        </Container>
-      </section>
-
       <section className="work-section" id="work">
-        <Container size="lg">
+        <Container size="lg" mb={50}>
           <div className="section-heading">
-            <div><SectionLabel>SELECTED WORK</SectionLabel><Title order={2}>A few things I've worked on.</Title></div>
+            <Title order={2}>Projects</Title>
             <Anchor component={Link} to="/projects" className="text-link">All projects <IconArrowUpRight size={16} /></Anchor>
           </div>
           <div className="project-grid">
@@ -100,11 +90,11 @@ function HomePage() {
       </section>
 
       <section className="resume-section" id="resume">
-        <Container size="lg">
+        <Container size="lg" mb={50}>
           <div className="section-heading resume-heading">
-            <div><SectionLabel>THE SHORT VERSION</SectionLabel><Title order={2}>Experience & education.</Title></div>
+            <Title order={2} mt={50}>Experience & Education.</Title>
             <Button component="a" href={'public/Ian-Sargent-Resume.pdf'} target="_blank" rel="noreferrer" variant="outline" color="navy" leftSection={<IconDownload size={16} />}>
-              Download résumé
+              Download Resume
             </Button>
           </div>
           <div className="resume-layout">
@@ -134,7 +124,7 @@ function HomePage() {
 
       <section className="contact-band">
         <Container size="lg" className="contact-inner">
-          <div><SectionLabel>HAVE A GOOD DATA PROBLEM?</SectionLabel><Title order={2}>Let's talk.</Title><Text>I'm always happy to connect about data, research, and interesting technical work.</Text></div>
+          <div><SectionLabel>INTERESTED IN TALKING?</SectionLabel><Title order={2}>Let's talk.</Title><Text>I'm always happy to connect about data, research, and interesting technical work.</Text></div>
           <Button component="a" href="mailto:iansarge05@gmail.com" className="contact-button" rightSection={<IconArrowUpRight size={17} />}>Send me an email</Button>
         </Container>
       </section>
