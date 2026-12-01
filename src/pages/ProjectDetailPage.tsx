@@ -73,6 +73,12 @@ function ProjectDetailPage() {
           </div>
         )}
       </section>
+      {project.href !== '/projects/vermont-data-collaborative'
+        && project.href !== '/projects/classifying-fake-instagram-accounts' && (
+        <figure className="project-content-preview">
+          <img src={project.image} alt={`${project.title} project preview`} />
+        </figure>
+      )}
       {hasResearchContent && (
         <section className="project-detail-research-content">
           <div className="project-research-layout">
@@ -100,21 +106,27 @@ function ProjectDetailPage() {
       {project.sections && (
         project.href === '/projects/vermont-data-collaborative' ? (
           <article className="vdc-portfolio-article">
-            <div className="vdc-screenshot-grid" aria-label="Vermont Data Collaborative screenshots">
+            <div className="vdc-screenshot-grid" aria-label="Vermont Data Collaborative project previews">
               {[
                 {
-                  label: 'Map interface',
+                  label: 'Explore Maps',
+                  title: 'Buildable areas in Burlington',
                   src: `${import.meta.env.BASE_URL}vdc_map.png`,
                   alt: 'Vermont Data Collaborative map interface showing Burlington buildable areas and zoning information',
                 },
                 {
-                  label: 'Community chart',
+                  label: 'Analyze Data',
+                  title: 'Population change by year',
                   src: `${import.meta.env.BASE_URL}vdc_chart.png`,
                   alt: 'Vermont Data Collaborative chart comparing population change over time in Chittenden and Essex counties',
                 },
               ].map(screenshot => (
                 <figure className="vdc-screenshot" key={screenshot.label}>
                   <img className="vdc-screenshot-image" src={screenshot.src} alt={screenshot.alt} />
+                  <figcaption className="vdc-screenshot-caption">
+                    <span>{screenshot.label}</span>
+                    <strong>{screenshot.title}</strong>
+                  </figcaption>
                 </figure>
               ))}
             </div>
