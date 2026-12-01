@@ -6,6 +6,10 @@ export type Project = {
   image: string;
   associatedWith: string;
   href: string;
+  abstract?: string;
+  keyFindings?: string[];
+  paperUrl?: string;
+  githubUrl?: string;
 };
 
 const projects: Project[] = [
@@ -26,6 +30,8 @@ const projects: Project[] = [
     image: `${import.meta.env.BASE_URL}projects/crime-near-transit.png`,
     associatedWith: 'Statistics Capstone Project',
     href: '/projects/crime-near-transit',
+    abstract: 'Abstract coming soon.',
+    keyFindings: ['Finding placeholder one.', 'Finding placeholder two.', 'Finding placeholder three.'],
   },
   {
     title: 'Town Meeting Results',
@@ -44,6 +50,8 @@ const projects: Project[] = [
     image: `${import.meta.env.BASE_URL}projects/classifying-fake-instagram-accounts.png`,
     associatedWith: 'Independent Project',
     href: '/projects/classifying-fake-instagram-accounts',
+    abstract: 'Abstract coming soon.',
+    keyFindings: ['Finding placeholder one.', 'Finding placeholder two.', 'Finding placeholder three.'],
   },
   {
     title: 'Do Trump\'s Opportunity Zones Reduce Unemployment?',
@@ -53,6 +61,8 @@ const projects: Project[] = [
     image: `${import.meta.env.BASE_URL}projects/opportunity-zones-unemployment.png`,
     associatedWith: 'Independent Project',
     href: '/projects/opportunity-zones-unemployment',
+    abstract: 'Abstract coming soon.',
+    keyFindings: ['Finding placeholder one.', 'Finding placeholder two.', 'Finding placeholder three.'],
   },
 ];
 

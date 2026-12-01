@@ -5,16 +5,14 @@ import SectionLabel from './SectionLabel';
 
 type PlaceholderPageProps = {
   title: string;
-  eyebrow: string;
   description: string;
 };
 
-function PlaceholderPage({ title, eyebrow, description }: PlaceholderPageProps) {
+function PlaceholderPage({ title, description }: PlaceholderPageProps) {
   return (
     <Container size="lg" className="placeholder-page">
       <Anchor component={Link} to="/" className="back-link"><IconArrowLeft size={15} /> Back home</Anchor>
-      <SectionLabel>{eyebrow}</SectionLabel>
-      <Title order={1}>{title}<span className="tomato-dot">.</span></Title>
+      <Title order={1}>{title}</Title>
       <Text className="placeholder-description">{description}</Text>
       <Paper className="coming-soon" radius="lg">
         <Badge color="tomato" variant="light">IN PROGRESS</Badge>

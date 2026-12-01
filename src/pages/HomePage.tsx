@@ -28,7 +28,7 @@ function HomePage() {
             </Title>
             <Text className="hero-subtitle">
               An aspiring data professional skilled in statistical analysis, data engineering, and software development.
-              I like working with data to reveal stories.
+              I work with data to inform decisions and uncover stories.
             </Text>
             <Group gap="sm" mt={30} className="hero-actions">
               <Button component={Link} to="/projects" className="primary-button" rightSection={<IconArrowUpRight size={17} />}>
@@ -51,8 +51,7 @@ function HomePage() {
             </div>
           </div>
         </Container>
-        <button className="scroll-cue" onClick={scrollToResume} aria-label="Scroll to résumé">
-          <span>SCROLL TO EXPLORE</span><IconArrowDown size={16} />
+        <button className="scroll-cue" onClick={scrollToResume} aria-label="Scroll to resume">
         </button>
       </section>
 
