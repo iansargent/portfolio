@@ -5,7 +5,7 @@ import {
 } from '@mantine/core';
 import {
   IconArrowDown, IconArrowUpRight, IconBrandGithub, IconBrandLinkedin,
-  IconMail, IconMapPin, IconDownload, IconArrowLeft
+  IconMail, IconDownload, IconArrowLeft
 } from '@tabler/icons-react';
 
 const NAVY = '#000080';
@@ -16,16 +16,13 @@ function SiteHeader() {
     <header className="site-header">
       <Container size="lg" className="header-inner">
         <Link to="/" className="wordmark" aria-label="Ian Sargent home">
-          IS<span>.</span>
+          Ian Sargent
         </Link>
         <nav className="main-nav" aria-label="Main navigation">
           <Link to="/projects">Projects</Link>
           <Link to="/writing">Writing</Link>
           <Link to="/about">About</Link>
         </nav>
-        <Anchor href="mailto:iansarge05@gmail.com" className="header-contact">
-          Get in touch <IconArrowUpRight size={15} />
-        </Anchor>
       </Container>
     </header>
   );
@@ -45,10 +42,6 @@ function HomePage() {
       <section className="hero">
         <Container size="lg" className="hero-grid">
           <div className="hero-copy">
-            <Group gap={9} className="eyebrow">
-              <span className="eyebrow-dot" />
-              <span>DATA · STATISTICS · ENGINEERING</span>
-            </Group>
             <Title order={1} className="hero-title">
               Making sense<br />of <em>complex data.</em>
             </Title>
@@ -74,14 +67,8 @@ function HomePage() {
 
           <div className="portrait-wrap">
             <div className="portrait-frame">
-              <img src={`${import.meta.env.BASE_URL}profile-placeholder.svg`} alt="Portrait placeholder for Ian Sargent" className="portrait" />
-              <div className="portrait-caption">
-                <span className="caption-kicker">BASED IN</span>
-                <span><IconMapPin size={14} /> Washington, DC</span>
-              </div>
+              <img src={'public/Ian_Sargent.jpg'} alt="Portrait of Ian Sargent" className="portrait" />
             </div>
-            <div className="portrait-note">Curious by nature.<br />Analytical by training.</div>
-            <span className="decorative-star">✳</span>
           </div>
         </Container>
         <button className="scroll-cue" onClick={scrollToResume} aria-label="Scroll to résumé">
@@ -105,9 +92,9 @@ function HomePage() {
             <Anchor component={Link} to="/projects" className="text-link">All projects <IconArrowUpRight size={16} /></Anchor>
           </div>
           <div className="project-grid">
-            <ProjectCard number="01" title="Vermont Data Collaborative" type="DATA PLATFORM" description="A public-facing municipal data platform bringing together Census, zoning, infrastructure, and environmental data for Vermont communities." tags="Python · DuckDB · FastAPI · React" to="/projects" featured />
-            <ProjectCard number="02" title="Crime Near Transit" type="STATISTICAL MODELING" description="A spatial analysis of crime counts near Washington, DC Metrorail stations using fixed-effects negative binomial regression." tags="R · Econometrics · GIS" to="/projects" />
-            <ProjectCard number="03" title="Town Meeting Results" type="DATA VISUALIZATION" description="A municipal election analytics platform covering 247 Vermont towns and a decade of historical results." tags="Data Engineering · React · Visualization" to="/projects" />
+            <ProjectCard title="Vermont Data Collaborative" type="DATA PLATFORM" description="A public-facing municipal data platform bringing together Census, zoning, infrastructure, and environmental data for Vermont communities." tags="Python · DuckDB · FastAPI · React" to="/projects" featured />
+            <ProjectCard title="Crime Near Transit" type="STATISTICAL MODELING" description="A spatial analysis of crime counts near Washington, DC Metrorail stations using fixed-effects negative binomial regression." tags="R · Econometrics · GIS" to="/projects" />
+            <ProjectCard title="Town Meeting Results" type="DATA VISUALIZATION" description="A municipal election analytics platform covering 247 Vermont towns and a decade of historical results." tags="Data Engineering · React · Visualization" to="/projects" />
           </div>
         </Container>
       </section>
@@ -116,7 +103,7 @@ function HomePage() {
         <Container size="lg">
           <div className="section-heading resume-heading">
             <div><SectionLabel>THE SHORT VERSION</SectionLabel><Title order={2}>Experience & education.</Title></div>
-            <Button component="a" href={`${import.meta.env.BASE_URL}Ian-Sargent-Resume.pdf`} target="_blank" rel="noreferrer" variant="outline" color="navy" leftSection={<IconDownload size={16} />}>
+            <Button component="a" href={'public/Ian-Sargent-Resume.pdf'} target="_blank" rel="noreferrer" variant="outline" color="navy" leftSection={<IconDownload size={16} />}>
               Download résumé
             </Button>
           </div>
@@ -155,12 +142,12 @@ function HomePage() {
   );
 }
 
-function ProjectCard({ number, title, type, description, tags, to, featured = false }: {
-  number: string; title: string; type: string; description: string; tags: string; to: string; featured?: boolean;
+function ProjectCard({ title, type, description, tags, to, featured = false }: {
+  title: string; type: string; description: string; tags: string; to: string; featured?: boolean;
 }) {
   return (
     <Link to={to} className={`project-card ${featured ? 'featured' : ''}`}>
-      <div className="project-card-top"><span>{number} / 03</span><IconArrowUpRight size={19} /></div>
+      <div className="project-card-top"><IconArrowUpRight size={19} /></div>
       <div className="project-card-content">
         <Text className="project-type">{type}</Text>
         <Title order={3}>{title}</Title>
@@ -219,17 +206,6 @@ function App() {
           <Route path="*" element={<PlaceholderPage eyebrow="404" title="Page not found" description="That page doesn't exist yet. Head back home to explore." />} />
         </Routes>
       </main>
-      <footer className="site-footer">
-        <Container size="lg" className="footer-inner">
-          <span className="footer-mark">IS<span>.</span></span>
-          <Text>© {new Date().getFullYear()} Ian Sargent</Text>
-          <Group gap="md">
-            <Anchor href="mailto:iansarge05@gmail.com">Email</Anchor>
-            <Anchor href="https://github.com/" target="_blank" rel="noreferrer">GitHub</Anchor>
-            <Anchor href="https://www.linkedin.com/" target="_blank" rel="noreferrer">LinkedIn</Anchor>
-          </Group>
-        </Container>
-      </footer>
     </div>
   );
 }
