@@ -95,7 +95,7 @@ function HomePage() {
               <Divider my="lg" color="#dedbd4" />
               <SectionLabel>TOOLS I USE</SectionLabel>
               <div className="tool-cloud">
-                {['Python', 'SQL', 'R', 'Snowflake', 'DuckDB', 'FastAPI', 'React', 'TypeScript', 'Podman', 'Power BI', 'Git'].map(tool => <span key={tool}>{tool}</span>)}
+                {['Python', 'SQL', 'R', 'Snowflake', 'DuckDB', 'FastAPI', 'React', 'TypeScript', 'Podman', 'Power BI', 'Git', 'GitHub'].map(tool => <span key={tool}>{tool}</span>)}
               </div>
             </aside>
           </div>
