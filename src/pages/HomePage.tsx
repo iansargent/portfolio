@@ -79,14 +79,18 @@ function HomePage() {
           </div>
           <div className="resume-layout">
             <div className="resume-main">
-              <ResumeItem date="OCT 2026 — PRESENT" role="Data Engineer Intern" organization="Corbin Advisors" details="Maintain Snowflake data pipelines, support investor sentiment research, and build data workflows for internal research tools." />
-              <ResumeItem date="JAN 2025 — DEC 2026" role="Data Scientist" organization="Leahy Institute for Rural Partnerships" details="Built a full-stack municipal data platform, engineered multi-source ETL pipelines, and developed statistical indicators for Vermont communities." />
-              <ResumeItem date="SEP 2025 — MAY 2026" role="Assistant Statistician" organization="Todd Lab · University of Vermont" details="Conducted frequentist and Bayesian analyses of behavioral neuroscience datasets." />
-              <ResumeItem date="JUN 2024 — AUG 2024" role="Data Analytics Intern" organization="GreatBlue Research" details="Designed and analyzed client surveys, built reporting dashboards, and automated workflows to reduce processing time by 90%." />
+              <ResumeItem date="OCT 2026 — PRESENT" role="Data Engineer Intern" organization="Corbin Advisors" organizationHref="https://www.corbinadvisors.com/" details="Maintain Snowflake data pipelines, support investor sentiment research, and build data workflows for internal research tools." />
+              <ResumeItem date="JAN 2025 — DEC 2026" role="Data Scientist" organization="Leahy Institute for Rural Partnerships" organizationHref="https://www.uvm.edu/ruralpartnerships" details="Built a full-stack municipal data platform, engineered multi-source ETL pipelines, and developed statistical indicators for Vermont communities." />
+              <ResumeItem date="SEP 2025 — MAY 2026" role="Assistant Statistician" organization="Todd Lab · University of Vermont" organizationHref="https://www.uvm.edu/ruralpartnerships" details="Conducted frequentist and Bayesian analyses of behavioral neuroscience datasets." />
+              <ResumeItem date="JUN 2024 — AUG 2024" role="Data Analytics Intern" organization="GreatBlue Research" organizationHref="https://greatblueresearch.com/" details="Designed and analyzed client surveys, built reporting dashboards, and automated workflows to reduce processing time by 90%." />
             </div>
             <aside className="education-card">
               <SectionLabel>EDUCATION</SectionLabel>
-              <Title order={3}>University of Vermont</Title>
+              <Title order={3}>
+                <Anchor href="https://www.uvm.edu/ruralpartnerships" target="_blank" rel="noreferrer" className="education-link">
+                  University of Vermont
+                </Anchor>
+              </Title>
               <Text fw={600} c="navy">B.S. Statistics</Text>
               <Text className="muted-copy">Burlington, Vermont</Text>
               <Divider my="lg" color="#dedbd4" />
