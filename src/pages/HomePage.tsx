@@ -80,7 +80,7 @@ function HomePage() {
           <div className="resume-layout">
             <div className="resume-main">
               <ResumeItem date="OCT 2026 — PRESENT" role="Data Engineer Intern" organization="Corbin Advisors" details="Maintain Snowflake data pipelines, support investor sentiment research, and build data workflows for internal research tools." />
-              <ResumeItem date="JAN 2025 — PRESENT" role="Data Scientist" organization="Leahy Institute for Rural Partnerships" details="Built a full-stack municipal data platform, engineered multi-source ETL pipelines, and developed statistical indicators for Vermont communities." />
+              <ResumeItem date="JAN 2025 — DEC 2026" role="Data Scientist" organization="Leahy Institute for Rural Partnerships" details="Built a full-stack municipal data platform, engineered multi-source ETL pipelines, and developed statistical indicators for Vermont communities." />
               <ResumeItem date="SEP 2025 — MAY 2026" role="Assistant Statistician" organization="Todd Lab · University of Vermont" details="Conducted frequentist and Bayesian analyses of behavioral neuroscience datasets." />
               <ResumeItem date="JUN 2024 — AUG 2024" role="Data Analytics Intern" organization="GreatBlue Research" details="Designed and analyzed client surveys, built reporting dashboards, and automated workflows to reduce processing time by 90%." />
             </div>

@@ -6,6 +6,8 @@ import AboutPage from './pages/AboutPage';
 import HomePage from './pages/HomePage';
 import ProjectDetailPage from './pages/ProjectDetailPage';
 import ProjectsPage from './pages/ProjectsPage';
+import WritingPage from './pages/WritingPage';
+import HypothesisTestingArticlePage from './pages/HypothesisTestingArticlePage';
 
 function App() {
   const location = useLocation();
@@ -27,10 +29,8 @@ function App() {
           <Route path="/" element={<HomePage />} />
           <Route path="/projects" element={<ProjectsPage />} />
           <Route path="/projects/:slug" element={<ProjectDetailPage />} />
-          <Route
-            path="/writing"
-            element={<PlaceholderPage title="Writing" description="Technical notes on data engineering, statistical methods, visualization, and the process of building useful tools." />}
-          />
+          <Route path="/writing" element={<WritingPage />} />
+          <Route path="/writing/history-of-hypothesis-testing" element={<HypothesisTestingArticlePage />} />
           <Route
             path="/about"
             element={<AboutPage />}
