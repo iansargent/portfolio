@@ -1,0 +1,320 @@
+---
+title: "STAT3210 Logistic Regression Example"
+author: "Ian Sargent"
+date: "`r Sys.Date()`"
+output: html_document
+---
+
+```{r setup, include=FALSE}
+
+knitr::opts_chunk$set(echo = TRUE)
+
+```
+
+```{r}
+
+# Loading necessary packages
+pacman::p_load(tidyverse, broom, systemfonts, gt, ggnewscale)
+
+```
+
+```{r}
+
+# Reading in and cleaning the dataset
+admission_data <- read.csv("Admission_Predict.csv") 
+
+admission_data <- 
+  admission_data |> 
+  mutate(
+    Admitted = if_else(Chance.of.Admit >= 0.7, 1, 0),
+    GPA = CGPA / 2.5
+  )
+  
+```
+
+## Initial Linear Regression Plot
+
+```{r echo=FALSE}
+
+lin_reg_gg <- 
+  admission_data |> 
+  ggplot(
+    mapping = aes(
+      x = GRE.Score,
+      y = Admitted,
+      color = University.Rating
+    )
+  ) +
+  geom_point(
+    size = 2
+    ) +
+  geom_smooth(
+    formula = y ~ x,
+    method = "lm",
+    color = "tomato",
+    linewidth = 0.5,
+    se = FALSE
+  ) +
+  labs(
+    title = "GRE Scores and Admission Status",
+    x = "GRE Score",
+    y = "Admission Status",
+    color = "University Rating"
+  ) +
+  theme_minimal() +
+  theme(
+    plot.title = element_text(hjust = 0.5, family = "Avenir", size = 14),
+    axis.title.x = element_text(family = "Avenir"),
+    axis.title.y = element_text(family = "Avenir"),
+    legend.title = element_text(family = "Avenir")
+  ) + 
+    scale_color_gradient2(low = "steelblue", mid = "whitesmoke", high = "mediumseagreen", 
+                          midpoint = median(admission_data$University.Rating)
+                        )
+lin_reg_gg
+```
+
+## The Logistic Regression Model
+
+### Selecting our Predictor Variables
+
+```{r}
+
+# The variables we will use for the model
+mod_df <- 
+  admission_data |> 
+  select(GRE.Score, University.Rating, Research, Admitted)
+
+```
+
+### Creating the Model
+
+```{r}
+
+# Defining the logistic regrssion model with the glm() function
+mod <- glm(Admitted ~ GRE.Score + University.Rating + Research, data = mod_df, family = "binomial")
+
+```
+
+### Plot with our Probability Predictions (The Sigmoid Curve)
+
+The curve represents our predictions for the applicants probability of being accepted into graduate school. For the sake of simplicity in the plot, we've kept both *University Rating* (3) and *Research* (1) constant.
+
+```{r}
+
+# Create a granular sequence of GRE score values
+single_curve_data <- tibble(
+  GRE.Score = seq(min(admission_data$GRE.Score), max(admission_data$GRE.Score), length.out = 200),
+  # University rating stays the same for the curve
+  University.Rating = median(admission_data$University.Rating),
+  Research = 1
+) 
+
+# Add the predicted admit chances
+single_curve_data <- 
+  single_curve_data |> 
+  mutate(
+    prob = predict(mod, newdata = single_curve_data, type = "response")
+  )
+
+sigmoid_predictions <- slice_sample(single_curve_data, n = 7) |> gt()
+
+
+# The plot with the sigmoid curve
+log_reg_gg <- 
+  admission_data |> 
+  ggplot(
+    mapping = aes(
+      x = GRE.Score,
+      y = Admitted,
+      color = University.Rating
+    )
+  ) +
+  geom_point(
+    size = 2
+  ) +
+  geom_line(
+    data = single_curve_data, 
+    aes(
+      x = GRE.Score, 
+      y = prob
+    ), 
+    color = "tomato",
+    linewidth = 0.8
+  ) +
+  labs(
+    title = "GRE Scores and Admission Status",
+    subtitle = "Applicants from Tier-3 Universities with Research Experience",
+    x = "GRE Score",
+    y = "Estimated Admission Probability",
+    color = "University Rating"
+  ) +
+  theme_minimal() +
+  theme(
+    plot.title = element_text(hjust = 0.5, family = "Avenir", size = 14),
+    plot.subtitle = element_text(hjust = 0.5, family = "Avenir", size = 9),
+    axis.title.x = element_text(family = "Avenir"),
+    axis.title.y = element_text(family = "Avenir"),
+    legend.title = element_text(family = "Avenir")
+  ) + 
+    scale_color_gradient2(
+      low = "steelblue", mid = "grey80", high = "mediumseagreen", 
+      midpoint = median(admission_data$University.Rating))
+
+sigmoid_predictions
+log_reg_gg
+```
+
+
+
+### Plot with a Set of Prediction Curves for Each University Rating (1-5)
+
+```{r}
+
+# Create a granular sequence of GRE score values
+multiple_curve_data <- expand_grid(
+  GRE.Score = seq(min(admission_data$GRE.Score), max(admission_data$GRE.Score), length.out = 200),
+  University.Rating = 1:5,
+  Research = 1
+)
+# Add in the model predictions to the dataframe
+multiple_curve_data <- 
+  multiple_curve_data |> 
+  mutate(
+    prob = predict(mod, newdata = multiple_curve_data, type = "response")
+  )
+
+sigmoid_curve <- slice_sample(multiple_curve_data, n = 7) |> gt()
+
+rating_colors <- scales::gradient_n_pal(c("steelblue", "grey80", "mediumseagreen"))(seq(0, 1, length.out = 5))
+
+# The plot with the sigmoid curve
+log_reg_gg <- 
+  admission_data |> 
+  ggplot(
+    mapping = aes(
+      x = GRE.Score,
+      y = Admitted
+    )
+  ) +
+  # Gradient points
+  geom_point(
+    size = 2,
+    color = "grey25"
+  ) +
+  # Discrete-colored sigmoid lines
+  geom_line(
+    data = multiple_curve_data, 
+    aes(
+      x = GRE.Score, 
+      y = prob,
+      color = factor(University.Rating)
+    ), 
+    linewidth = 1,
+    alpha = 0.75
+  ) +
+  labs(
+    title = "GRE Scores and Admission Status",
+    x = "GRE Score",
+    y = "Estimated Admission Probability",
+    color = "University Rating"
+  ) +
+  theme_minimal() +
+  theme(
+    plot.title = element_text(hjust = 0.5, family = "Avenir", size = 12),
+    axis.title.x = element_text(family = "Avenir"),
+    axis.title.y = element_text(family = "Avenir"),
+    legend.title = element_text(family = "Avenir")
+  ) +
+  scale_color_manual(
+    values = rating_colors,  # Apply gradient colors to the lines
+    name = "University Rating"
+  )
+
+log_reg_gg
+```
+
+## Interpreting the Model
+
+### Logged Odds Coefficients
+
+```{r}
+
+# Showing the logged odds coefficient table
+mod |> tidy() |> rename("logit_estimate" = "estimate") |> gt()
+
+```
+
+### Odds Coefficients
+
+```{r}
+
+# Exponentiating the coefficients to calculate the ODDS
+odds_estimates <- 
+  mod |>
+  tidy(exponentiate = TRUE) |>
+  mutate(across(where(is.numeric), round, digits = 5)) |> 
+  slice(-1) |> 
+  rename("odds_estimate" = "estimate")
+
+odds_estimates |> gt()
+
+```
+
+### Interpretations
+
+**GRE.Score**
+
+For a one-point increase in GRE Score, the odds of admission into university increase by a factor of 1.2, when holding *University Rating* and *Research* constant. This means higher GRE scores are associated with greater chances of being admitted since it is higher than 1.
+
+It can also be interpreted as a % increase in the odds. For every one-point increase in **GRE Score**, the odds of admission increase by approximately **19.97%**
+
+**University Rating**
+
+For each one-point increase in University Rating, the odds of admission increase by a factor of 2.474, holding *GRE Score* and *Research* constant. In other words, applicants from higher-rated universities are much more likely to be admitted into grad school.
+
+For every one-unit increase in the **University.Rating**, the odds of admission increase by approximately **147%**
+
+**Research**
+
+If the applicant has participated in research, the odds of admission increase by a factor of 1.695, holding *GRE Score* and *University Rating* constant. In other words, applicants who participate in research are more likely to be admitted into grad school.
+
+For those that participate in **Research**, their odds of admission increase by approximately **70%**
+
+
+
+### Final Predictions of the Observed Applicants
+
+```{r}
+
+# Adding the predicted probabilities (%) from the logistic regression model (mod)
+predictions <- mod_df |>
+  mutate(prob = predict(mod, newdata = mod_df, type = "response"),
+         Admit_Chance = paste0(round(prob * 100, 1), "%")) |>
+  arrange(prob) |> 
+  select(GRE.Score, University.Rating, Research, Admit_Chance, Admitted)
+
+# Display the prediction table
+tibble(predictions)
+```
+
+### Make Your Own Predictions with the Model!
+
+```{r}
+
+gre <- as.numeric(readline(prompt = "GRE Score: "))
+uni_rating <- as.numeric(readline(prompt = "University Rating: "))
+research <- as.numeric(readline(prompt = "Research (0 = No, 1 = Yes): "))
+
+user_input <- data.frame(
+  GRE.Score = gre,
+  University.Rating = uni_rating,
+  Research = research
+)
+
+user_pred <- predict(mod, newdata = user_input, type = "response")
+
+cat("Your estimated probability of admission to grad school is", round(user_pred * 100, 2), "%\n")
+
+```
+

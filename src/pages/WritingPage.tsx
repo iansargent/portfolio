@@ -24,6 +24,16 @@ function WritingPage() {
             </p>
             <span className="writing-card-link">Read article <IconArrowRight size={16} /></span>
           </Anchor>
+          <Anchor component={Link} to="/writing/logistic-regression" className="writing-card">
+            <div className="writing-card-meta">
+            </div>
+            <h2>An Introduction to Logistic Regression</h2>
+            <p>
+              A practical R walkthrough of binary outcome modeling, probability estimation,
+              coefficient interpretation, and graduate admission predictions.
+            </p>
+            <span className="writing-card-link">Read article <IconArrowRight size={16} /></span>
+          </Anchor>
         </div>
       </Container>
     </main>
