@@ -12,12 +12,20 @@ function CodeBlock({ code, language = 'r' }: { code: string; language?: string }
   );
 }
 
-function OutputPlaceholder({ title, type }: { title: string; type: 'table' | 'plot' }) {
+function OutputPlaceholder({
+  title,
+  type,
+  image,
+}: {
+  title: string;
+  type: 'table' | 'plot';
+  image: string;
+}) {
   return (
     <div className={`article-output-placeholder article-output-${type}`}>
       <div className="article-output-placeholder-label">OUTPUT · {title}</div>
       <div className="article-output-placeholder-content">
-        {type === 'plot' ? 'Plot output' : 'Rendered table'}
+        <img src={image} alt={title} loading="lazy" />
       </div>
     </div>
   );
@@ -93,15 +101,28 @@ function LogisticRegressionArticlePage() {
             <section>
               <h2>Why Logistic Regression?</h2>
               <p>
-                Logistic regression estimates the probability of a binary outcome rather than
-                predicting a continuous response directly. Here, that outcome is whether the
-                reported admission chance reaches the 70% cutoff. The model is suitable
-                because the response variable is binary, and it naturally produces estimated
-                probabilities between 0 and 1.
+                One tempting first approach is to fit a straight line to the binary outcome.
+                But a line can extend below 0 or above 1, even though probabilities must stay
+                within that range. It also assumes a constant marginal gain: each additional
+                GRE point would change the estimated admission probability by the same amount
+                everywhere along the score range. That is a restrictive shape for a
+                probability, which typically changes more quickly in some regions and levels
+                off near 0 and 1.
+              </p>
+              <OutputPlaceholder
+                title="straight-line fit to the binary outcome"
+                type="plot"
+                image="/logreg_straight_line.png"
+              />
+              <p>
+                The plot illustrates this mismatch. Logistic regression instead models the
+                log odds as a linear combination of predictors, then transforms that value
+                into a probability with the sigmoid function. The resulting probabilities
+                stay between 0 and 1, and the change in probability is allowed to vary across
+                the predictor range.
               </p>
               <p>
-                The relationship between predictors and probabilities is modeled through the
-                sigmoid function:
+                For a single predictor, the sigmoid transformation is:
               </p>
               <Math block>{`p=\\frac{1}{1+e^{-(\\beta_0+\\beta_1x_1+\\cdots+\\beta_nx_n)}}`}</Math>
             </section>
@@ -120,7 +141,11 @@ admission_data <- admission_data |>
     Admitted = if_else(Chance.of.Admit >= 0.7, 1, 0),
     GPA = CGPA / 2.5
   )`} />
-              <OutputPlaceholder title="admission_data preview" type="table" />
+              <OutputPlaceholder
+                title="admission_data preview"
+                type="table"
+                image="/logreg_initial_table.png"
+              />
             </section>
 
             <section>
@@ -141,7 +166,11 @@ mod <- glm(
               <CodeBlock code={`mod |> tidy() |> 
   rename("logit_estimate" = "estimate") |> 
   gt()`} />
-              <OutputPlaceholder title="logged odds coefficient table" type="table" />
+              <OutputPlaceholder
+                title="logged odds coefficient table"
+                type="table"
+                image="/logreg_logged_odds_coefs.png"
+              />
             </section>
 
             <section>
@@ -158,15 +187,46 @@ mod <- glm(
   rename("odds_estimate" = "estimate")
 
 odds_estimates |> gt()`} />
-              <OutputPlaceholder title="odds coefficient table" type="table" />
+              <OutputPlaceholder
+                title="odds coefficient table"
+                type="table"
+                image="/logreg_odds_coef.png"
+              />
+            </section>
 
-              <h3>Coefficient Interpretation</h3>
+            <section>
+<h2>Interpretations</h2>
               <p>
-                A one-unit increase in a predictor is interpreted by holding all other
-                predictors constant and comparing the corresponding odds ratio to 1.
-                University rating and research experience are interpreted in the same way.
-                The rendered table provides the exact estimates for each predictor.
+  These odds ratios describe association with the modeled outcome: whether an
+  applicant's reported admission chance reaches the 70% cutoff. Each estimate
+  compares applicants while holding the other predictors in the model constant.
+  They do not describe causal effects or odds of an observed admissions decision.
               </p>
+
+<h3>GRE Score</h3>
+<p>
+  For each one-point increase in GRE score, the estimated odds of reaching the
+  cutoff increase by a factor of about 1.20, holding university rating and
+  research experience constant. That is approximately a 19.97% increase in
+  the odds per point. The estimate above 1 indicates a positive association
+  with the modeled outcome.
+</p>
+
+<h3>University Rating</h3>
+<p>
+  For each one-point increase in university rating, the estimated odds of
+  reaching the cutoff increase by a factor of about 2.474, holding GRE score
+  and research experience constant. This corresponds to an increase of
+  approximately 147% in the odds for each rating point.
+</p>
+
+<h3>Research Experience</h3>
+<p>
+  Applicants with research experience have estimated odds of reaching the
+  cutoff about 1.695 times those of applicants without research experience,
+  holding GRE score and university rating constant. This is approximately a
+  70% increase in the odds.
+</p>
             </section>
 
             <section>
@@ -177,7 +237,13 @@ odds_estimates |> gt()`} />
                 The curve is not a straight line because probabilities are constrained to
                 the interval between 0 and 1.
               </p>
-                            <CodeBlock code={`single_curve_data <- tibble(
+              <p>
+                A second view compares curves for university ratings 1 through 5, while
+                holding GRE score and research experience constant. Since the estimated
+                university-rating effect is positive, higher ratings correspond to higher
+                modeled admission probabilities at the same GRE score.
+              </p>
+              <CodeBlock code={`single_curve_data <- tibble(
   GRE.Score = seq(
     min(admission_data$GRE.Score),
     max(admission_data$GRE.Score),
@@ -208,33 +274,18 @@ admission_data |>
     y = "Estimated Admission Probability"
   ) +
   theme_minimal()`} />
-              <OutputPlaceholder title="GRE score sigmoid curve" type="plot" />
-            </section>
-
-            <section>
-              <h2>Making a New Prediction</h2>
-              <p>
-                Once fitted, the model can accept a new applicant profile and return an
-                estimated probability. This is the final step of the R Markdown workflow.
-              </p>
-              <CodeBlock code={`user_input <- data.frame(
-  GRE.Score = 320,
-  University.Rating = 4,
-  Research = 1
-)
-
-user_pred <- predict(
-  mod,
-  newdata = user_input,
-  type = "response"
-)
-
-cat(
-  "Estimated probability:",
-  round(user_pred * 100, 2),
-  "%"
-)`} />
-              <OutputPlaceholder title="estimated admission probability" type="table" />
+              <div className="article-plot-grid">
+    <OutputPlaceholder
+      title="Single sigmoid · rating 3, research 1"
+      type="plot"
+      image="/logreg_single_sigmoid.png"
+    />
+    <OutputPlaceholder
+      title="Sigmoid curves · university ratings 1–5"
+      type="plot"
+      image="/logreg_multi_sigmoid.png"
+    />
+              </div>
             </section>
 
             <section className="article-references">
