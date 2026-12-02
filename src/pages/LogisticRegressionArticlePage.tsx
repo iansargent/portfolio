@@ -128,7 +128,7 @@ admission_data <- admission_data |>
               <p>
                 GRE score, university rating, and research experience are used to estimate
                 the probability of admission. The <code>binomial</code> family tells
-                <code>glm()</code> to fit a logistic rather than linear regression model.
+                <code> glm()</code> to fit a logistic rather than linear regression model.
               </p>
               <CodeBlock code={`mod_df <- admission_data |>
   select(GRE.Score, University.Rating, Research, Admitted)
