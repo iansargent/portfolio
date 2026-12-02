@@ -64,7 +64,7 @@ function HomePage() {
           <div className="project-grid">
             <ProjectCard title="Vermont Data Collaborative" type="OPEN DATA PLATFORM" description={projects[0].description} tags={projects[0].tags.join(' · ')} to={projects[0].href} />
             <ProjectCard title="Crime Near Transit" type="STATISTICAL MODELING" description={projects[1].description} tags={projects[1].tags.join(' · ')} to={projects[1].href} />
-            <ProjectCard title="Town Meeting Results" type="DATA VISUALIZATION" description={projects[2].description} tags={projects[2].tags.join(' · ')} to={projects[2].href} />
+            <ProjectCard title="Town Meeting Results" type="DATA WRANGLING" description={projects[2].description} tags={projects[2].tags.join(' · ')} to={projects[2].href} />
           </div>
         </Container>
       </section>
