@@ -76,8 +76,9 @@ a { color: inherit; text-decoration: none; }
 .education-stat { display: flex; align-items: baseline; gap: 9px; color: var(--navy); margin-bottom: 5px; }
 .education-stat strong { font: 600 37px 'Playfair Display', serif; }
 .education-stat span { font: 10px 'DM Mono', monospace; color: #888796; letter-spacing: 1px; }
+.education-award { color: var(--tomato); font-weight: 700; }
 .tool-cloud span { background: #f6f5f1; border-color: #e6e3dc; }
-.contact-band { background: var(--navy); padding: 65px 0; color: white; }
+.contact-band { background: var(--ink); padding: 65px 0; color: white; }
 .contact-inner { display: flex; align-items: center; justify-content: space-between; gap: 30px; }
 .contact-inner .section-label { color: #ff9b88; }
 .contact-inner h2 { color: white; margin-bottom: 8px; }

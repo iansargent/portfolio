@@ -91,7 +91,7 @@ function HomePage() {
               <Text className="muted-copy">Burlington, Vermont</Text>
               <Divider my="lg" color="#dedbd4" />
               <div className="education-stat"><strong>3.96</strong><span>GPA</span></div>
-              <Text size="sm" className="muted-copy">Outstanding Statistics Undergraduate Award, 2025/2026</Text>
+              <Text size="sm" className="education-award">Outstanding Statistics Undergraduate Award, 2025/2026</Text>
               <Divider my="lg" color="#dedbd4" />
               <SectionLabel>TOOLS I USE</SectionLabel>
               <div className="tool-cloud">
