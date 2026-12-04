@@ -34,6 +34,15 @@ function WritingPage() {
             </p>
             <span className="writing-card-link">Read article <IconArrowRight size={16} /></span>
           </Anchor>
+          <article className="writing-card writing-card-placeholder">
+            <div className="writing-card-meta">COMING SOON</div>
+            <h2>Database Normalization: A Practical Guide</h2>
+            <p>
+              An upcoming article on organizing relational data, choosing keys, and applying
+              normalization to reduce redundancy.
+            </p>
+            <span className="writing-card-link">Content coming soon</span>
+          </article>
         </div>
       </Container>
     </main>

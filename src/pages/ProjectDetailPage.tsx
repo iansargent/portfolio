@@ -31,8 +31,13 @@ function ProjectDetailPage() {
         <Title order={1} className="projects-title">{project.title}</Title>
         {hasResearchContent ? (
           <>
-            {(project.paperUrl || project.githubUrl) && (
+            {(project.paperUrl || project.githubUrl || project.liveUrl) && (
               <div className="project-resource-links" aria-label="Project resources">
+                {project.liveUrl && (
+                  <Anchor href={project.liveUrl} className="project-resource live-project-link" target="_blank" rel="noreferrer">
+                    Visit live tool <IconExternalLink size={17} />
+                  </Anchor>
+                )}
                 {project.paperUrl && (
                 <Anchor href={project.paperUrl} className="project-resource" target="_blank" rel="noreferrer">
                   <IconFileTypePdf size={18} /> PDF paper
@@ -42,6 +47,11 @@ function ProjectDetailPage() {
                 <Anchor href={project.githubUrl} className="project-resource" target="_blank" rel="noreferrer">
                   <IconBrandGithub size={18} /> GitHub repository
                 </Anchor>
+                )}
+                {project.newsUrl && (
+                  <Anchor href={project.newsUrl} className="project-resource" target="_blank" rel="noreferrer">
+                    Featured by UVM News <IconExternalLink size={17} />
+                  </Anchor>
                 )}
               </div>
             )}
@@ -63,6 +73,11 @@ function ProjectDetailPage() {
                 {project.githubUrl && (
                   <Anchor href={project.githubUrl} className="project-resource" target="_blank" rel="noreferrer">
                     <IconBrandGithub size={18} /> Source code
+                  </Anchor>
+                )}
+                {project.newsUrl && (
+                  <Anchor href={project.newsUrl} className="project-resource" target="_blank" rel="noreferrer">
+                    Featured by UVM News <IconExternalLink size={17} />
                   </Anchor>
                 )}
               </div>
@@ -111,13 +126,13 @@ function ProjectDetailPage() {
                 {
                   label: 'Explore Maps',
                   title: 'Buildable areas in Burlington',
-                  src: `${import.meta.env.BASE_URL}vdc_map.png`,
+                  src: `${import.meta.env.BASE_URL}images/projects/vdc_map.png`,
                   alt: 'Vermont Data Collaborative map interface showing Burlington buildable areas and zoning information',
                 },
                 {
                   label: 'Analyze Data',
                   title: 'Population change by year',
-                  src: `${import.meta.env.BASE_URL}vdc_chart.png`,
+                  src: `${import.meta.env.BASE_URL}images/projects/vdc_chart.png`,
                   alt: 'Vermont Data Collaborative chart comparing population change over time in Chittenden and Essex counties',
                 },
               ].map(screenshot => (

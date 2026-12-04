@@ -59,7 +59,7 @@ function AboutPage() {
 
             <figure className="about-portrait-card">
               <div className="about-portrait-frame">
-                <img src={`${import.meta.env.BASE_URL}Ian_Sargent.jpg`} alt="Ian Sargent" />
+                <img src={`${import.meta.env.BASE_URL}images/profile/Ian_Sargent.jpg`} alt="Ian Sargent" />
               </div>
             </figure>
           </div>

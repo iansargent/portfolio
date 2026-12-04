@@ -47,7 +47,7 @@ function HomePage() {
 
           <div className="portrait-wrap">
             <div className="portrait-frame">
-              <img src={`${import.meta.env.BASE_URL}Ian_Sargent.jpg`} alt="Portrait of Ian Sargent" className="portrait" />
+              <img src={`${import.meta.env.BASE_URL}images/profile/Ian_Sargent.jpg`} alt="Portrait of Ian Sargent" className="portrait" />
             </div>
           </div>
         </Container>

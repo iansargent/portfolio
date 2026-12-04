@@ -112,7 +112,7 @@ function LogisticRegressionArticlePage() {
               <OutputPlaceholder
                 title="straight-line fit to the binary outcome"
                 type="plot"
-                image="/logreg_straight_line.png"
+                image={`${import.meta.env.BASE_URL}images/writing/logreg_straight_line.png`}
               />
               <p>
                 The plot illustrates this mismatch. Logistic regression instead models the
@@ -144,7 +144,7 @@ admission_data <- admission_data |>
               <OutputPlaceholder
                 title="admission_data preview"
                 type="table"
-                image="/logreg_initial_table.png"
+                image={`${import.meta.env.BASE_URL}images/writing/logreg_initial_table.png`}
               />
             </section>
 
@@ -169,7 +169,7 @@ mod <- glm(
               <OutputPlaceholder
                 title="logged odds coefficient table"
                 type="table"
-                image="/logreg_logged_odds_coefs.png"
+                image={`${import.meta.env.BASE_URL}images/writing/logreg_logged_odds_coefs.png`}
               />
             </section>
 
@@ -190,7 +190,7 @@ odds_estimates |> gt()`} />
               <OutputPlaceholder
                 title="odds coefficient table"
                 type="table"
-                image="/logreg_odds_coef.png"
+                image={`${import.meta.env.BASE_URL}images/writing/logreg_odds_coef.png`}
               />
             </section>
 
@@ -278,12 +278,12 @@ admission_data |>
     <OutputPlaceholder
       title="Single sigmoid · rating 3, research 1"
       type="plot"
-      image="/logreg_single_sigmoid.png"
+      image={`${import.meta.env.BASE_URL}images/writing/logreg_single_sigmoid.png`}
     />
     <OutputPlaceholder
       title="Sigmoid curves · university ratings 1–5"
       type="plot"
-      image="/logreg_multi_sigmoid.png"
+      image={`${import.meta.env.BASE_URL}images/writing/logreg_multi_sigmoid.png`}
     />
               </div>
             </section>

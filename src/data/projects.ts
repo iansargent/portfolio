@@ -14,6 +14,7 @@ export type Project = {
   paperUrl?: string;
   githubUrl?: string;
   liveUrl?: string;
+  newsUrl?: string;
 };
 
 export type ProjectSection = {
@@ -28,11 +29,12 @@ const projects: Project[] = [
     description: 'A public-facing municipal data platform bringing together Census, zoning, infrastructure, and environmental data for Vermont communities.',
     details: 'The platform brings together public data from multiple sources to give Vermont communities a shared place to explore local conditions. Its data engineering and web stack includes Python, SQL, DuckDB, FastAPI, and React.',
     tags: ['Python', 'pandas', 'Podman', 'DuckDB', 'DuckLake', 'SQL', 'FastAPI', 'REST APIs', 'CORS', 'React'],
-    image: `${import.meta.env.BASE_URL}projects/vermont-data-collaborative.png`,
+    image: `${import.meta.env.BASE_URL}images/projects/vermont-data-collaborative.png`,
     associatedWith: 'Leahy Institute for Rural Partnerships',
     href: '/projects/vermont-data-collaborative',
     activelyDeveloping: true,
     liveUrl: 'https://vtdatacollab.uvm.edu/',
+    newsUrl: 'https://www.uvm.edu/uvmnews/news/using-data-good',
     githubUrl: 'https://github.com/VERSO-UVM/react-vt-data',
     sections: [
       {
@@ -91,11 +93,11 @@ const projects: Project[] = [
     description: 'A spatial analysis of violent and property crime near Washington, DC Metrorail stations, paired with crime-aware walking routes.',
     details: 'This study examines the relationship between Metrorail infrastructure and tract-level crime in Washington, DC. It combines fixed-effects negative binomial regression with spatial analysis and a crime-weighted shortest-path algorithm.',
     tags: ['R', 'Negative Binomial', 'GIS', 'Fixed Effects', 'Network Analysis', 'Spatial Modeling'],
-    image: `${import.meta.env.BASE_URL}projects/crime-near-transit.png`,
+    image: `${import.meta.env.BASE_URL}images/projects/crime-near-transit.png`,
     associatedWith: 'Statistics Capstone Project',
     href: '/projects/crime-near-transit',
     githubUrl: 'https://github.com/iansargent/metro-crime-modeling',
-    paperUrl: '/papers/crime-near-transit.pdf',
+    paperUrl: `${import.meta.env.BASE_URL}papers/crime-near-transit.pdf`,
     abstract: [
       'This study investigates the spatial relationship between Washington, DC’s Metrorail infrastructure and neighborhood-level crime using census tract-level panel data from 2020 to 2024. Using public DC crime incidents, Metro station data, and Census American Community Survey (ACS) estimates, we estimate two separate fixed-effects negative binomial regression models for violent and property crime counts across 12,024 tract-months.',
       'Our results support that closer proximity to Metro stations is associated with higher rates of both violent and property crime, with above-ground stations associated with approximately 52% higher expected crime rates relative to below-ground stations. Transfer stations are associated with significantly lower violent crime rates. Line corridor and sociodemographic characteristics, including unemployment, vacancy rates, and racial composition, also emerge as meaningful predictors.',
@@ -115,9 +117,10 @@ const projects: Project[] = [
     description: 'A decade of Vermont Town Meeting Day turnout data, prepared for longitudinal analysis and interactive town-level exploration.',
     details: 'Historical voting records from inconsistent PDF tables were cleaned and standardized with R and dplyr to support analysis and a public-facing visualization.',
     tags: ['R', 'dplyr', 'PDF Extraction', 'Data Cleaning', 'Data Visualization', 'Civic Data'],
-    image: `${import.meta.env.BASE_URL}projects/town-meeting-results.png`,
+    image: `${import.meta.env.BASE_URL}images/projects/town-meeting-results.png`,
     associatedWith: 'UVM Center for Community News & VERSO',
     href: '/projects/town-meeting-results',
+    liveUrl: 'https://uvm-ccn.github.io/vt-town-meeting-2026/',
     overview: [
       'Town Meeting Day is a distinctive feature of Vermont’s civic and political landscape, giving residents an opportunity to participate directly in local democratic decision-making. Understanding how participation has changed over time offers insight into local civic engagement, but requires consistent, reliable historical data.',
       'In collaboration with the Center for Community News and the University of Vermont’s VERSO program, I contributed to a project examining a decade of Vermont Town Meeting Day turnout. Historical voting records were distributed across numerous PDF tables, with inconsistent formatting, incomplete records, and little standardization between years and municipalities. Before meaningful analysis could take place, the information needed to be extracted, cleaned, and transformed into a cohesive dataset.',
@@ -137,7 +140,7 @@ const projects: Project[] = [
     description: 'A machine learning approach to identifying fake Instagram accounts.',
     details: 'This project applies machine learning techniques to classify Instagram accounts as real or fake. It involves data preprocessing, feature engineering, and model training using Python and scikit-learn.',
     tags: ['XGBoost', 'SVM', 'Regression', 'Neural Networks', 'K-means', 'PCA', 'Python'],
-    image: `${import.meta.env.BASE_URL}projects/classifying-fake-instagram-accounts.png`,
+    image: `${import.meta.env.BASE_URL}images/projects/classifying-fake-instagram-accounts.png`,
     associatedWith: 'Collaborative Project',
     href: '/projects/classifying-fake-instagram-accounts',
     githubUrl: 'https://github.com/iansargent/ml-classify-insta-accounts',
@@ -160,10 +163,10 @@ const projects: Project[] = [
     description: 'An analysis of the impact of Trump\'s Opportunity Zones on local employment rates.',
     details: 'This project examines the relationship between Trump\'s Opportunity Zones and unemployment rates in targeted areas. It uses statistical methods to analyze the data and assess the effectiveness of the policy.',
     tags: ['R', 'Difference-in-Differences', 'Policy Evaluation', 'Econometrics', 'Event Study'],
-    image: `${import.meta.env.BASE_URL}projects/opportunity-zones-unemployment.png`,
+    image: `${import.meta.env.BASE_URL}images/projects/opportunity-zones-unemployment.png`,
     associatedWith: 'Independent Project',
     href: '/projects/opportunity-zones-unemployment',
-    paperUrl: '/papers/opportunity-zones-unemployment.pdf',
+    paperUrl: `${import.meta.env.BASE_URL}papers/opportunity-zones-unemployment.pdf`,
     abstract: [
       'This study examines whether Opportunity Zone (OZ) designation reduces unemployment rates in disadvantaged census tracts in California using a difference-in-differences event-study framework. Census tract data from the American Community Survey are combined with OZ designation records, and a matched sample of eligible tracts is constructed using propensity score matching to improve comparability.',
       'Results show statistically significant declines in unemployment following designation; however, significant pre-treatment trends indicate that treated tracts were already experiencing faster declines prior to the policy. This violation of the parallel trends assumption limits causal interpretation.',

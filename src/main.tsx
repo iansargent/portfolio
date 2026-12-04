@@ -7,6 +7,11 @@ import 'katex/dist/katex.min.css';
 import './styles.css';
 import App from './App';
 
+document.documentElement.style.setProperty(
+  '--vdc-outline-image',
+  `url("${import.meta.env.BASE_URL}images/decorative/vt_outline.png")`,
+);
+
 const theme = createTheme({
   primaryColor: 'navy',
   fontFamily: '"DM Sans", sans-serif',
