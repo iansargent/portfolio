@@ -1,0 +1,656 @@
+<section id="introduction" class="level1 unnumbered">
+<h1 class="unnumbered">Introduction</h1>
+<p>Statistical hypothesis testing is a logical way to think about the
+natural world using likelihood and observed data. Throughout its
+history, scientists have increasingly recognized that variability is a
+natural feature of experimentation, meaning that conclusions about
+nature must be reached with that uncertainty in mind. Researchers began
+to interpret data probabilistically by asking how consistent an
+observation or set of observations was with an assumed explanation of a
+phenomenon, known as a null hypothesis. The formalized statistical
+testing procedures seen today did not appear suddenly as a finished and
+universally accepted method. Instead, it developed gradually from
+earlier research to understand randomness, measurement error, and the
+uncertainty of scientific observations. During the late eighteenth and
+early nineteenth centuries, mathematicians Carl Friedrich Gauss and
+Pierre-Simon Laplace began to research probability theory while studying
+astronomical measurements and the problem of observational error (Stahl,
+2006). Their work introduced important mathematical tools, including the
+normal distribution and methods for estimating unknown quantities from
+observed data (Stahl, 2006). These ideas allowed scientists to describe
+patterns of variation and quantify uncertainty. They did not yet offer a
+systematic method for determining whether an observed result was
+scientifically meaningful.</p>
+<p>As experimental science advanced in the late nineteenth and early
+twentieth centuries, researchers increasingly required statistical
+techniques to interpret data collected from laboratory and field
+studies. Questions about whether differences between experimental groups
+were clinically meaningful or simply the result of random chance became
+important to scientific reasoning. In response, statisticians began to
+translate earlier probability theory into tools that could guide
+research. Karl Pearson developed the chi-square
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>χ</mi><mn>2</mn></msup><annotation encoding="application/x-tex">\chi^2</annotation></semantics></math>)
+test to quantify the differences between observed and expected
+frequencies (Pearson, 1900). William Sealy Gosset formally introduced
+the
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>t</mi><annotation encoding="application/x-tex">t</annotation></semantics></math>-distribution,
+a probability distribution used to account for the increased variation
+in small-sample experiments (Student, 1908; Read, 2005). These
+contributions represented important steps toward formalizing statistical
+inference. Nonetheless, the interpretation of statistical evidence
+remained unsettled.</p>
+<p>Ronald A. Fisher, widely regarded as the father of modern statistics,
+made profound advancements in hypothesis testing in the early twentieth
+century (Box &amp; Edwards, 2005). Fisher openly viewed significance
+testing as a subjective way to evaluate the strength of evidence against
+a null hypothesis using probability distributions and p-values (Fisher,
+1925). His methods were primarily tailored for the natural sciences, a
+field where Fisher believed statistical results were meant to be
+interpreted alongside experimental design and general field knowledge. A
+different perspective soon emerged with the work of Jerzy Neyman and
+Egon Pearson (Neyman &amp; Pearson, 1933). The two statisticians
+proposed a more formalized method to build on top of Fisher’s tests,
+which treats inference as a decision procedure based on minimizing
+errors. Their approach introduced concepts of Type I and Type II errors,
+significance level, and statistical power. These ideas significantly
+transformed how hypothesis testing and statistical inference are used
+today in research and industry.</p>
+<p>Modern hypothesis testing is a product of a series of discoveries and
+cannot be attributed to the work of a single person. Early probability
+theorists provided the mathematical groundwork for describing
+uncertainty and probabilities (Seneta, 2014; Stahl, 2006). Statisticians
+in the early twentieth century created practical tests for analyzing
+experimental data, while later work formalized statistical inference
+into rules that minimize error rates (Baird, 2005; Salsburg, 2014).
+Disagreements about the meaning of probability and the interpretation of
+statistical evidence have shaped the direction of statistics.
+Understanding this slow progression reveals that modern hypothesis
+testing has generated ongoing debates about how scientists should reason
+from data and interpret results.</p>
+</section>
+<section id="early-probability" class="level1 unnumbered">
+<h1 class="unnumbered">Early Probability</h1>
+<p>Probability theory builds the foundation of all modern hypothesis
+testing frameworks. The achievements of the earliest mathematicians and
+statisticians, such as De Moivre, Gauss, Laplace, and Legendre, aimed to
+quantify the uncertainty of events. It was these probabilistic
+developments that ultimately set the groundwork for significance
+testing. Abraham de Moivre (1667-1754) was one of the leading figures in
+early probability theory, known for his work on approximating the
+Binomial distribution and in actuarial science (Seneta, 2014).</p>
+<p>The Binomial Distribution, formalized by Jakob Bernoulli, models the
+probability of observing
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math>
+successes in
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math>
+independent trials. Each trial is called a Bernoulli trial, which is a
+single event with two possible outcomes, success or failure, occurring
+with probability
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>p</mi><annotation encoding="application/x-tex">p</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi><mo>=</mo><mn>1</mn><mo>−</mo><mi>p</mi></mrow><annotation encoding="application/x-tex">q = 1 - p</annotation></semantics></math>,
+respectively.</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo stretchy="false" form="prefix">(</mo><mi>X</mi><mo>=</mo><mi>k</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><mfrac linethickness="0"><mi>n</mi><mi>k</mi></mfrac><mo stretchy="true" form="postfix">)</mo></mrow><msup><mi>p</mi><mi>k</mi></msup><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>p</mi><msup><mo stretchy="false" form="postfix">)</mo><mrow><mi>n</mi><mo>−</mo><mi>k</mi></mrow></msup></mrow><annotation encoding="application/x-tex">P(X = k) = \binom{n}{k} p^k (1-p)^{n-k}</annotation></semantics></math></p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mo stretchy="true" form="prefix">(</mo><mfrac linethickness="0"><mi>n</mi><mi>k</mi></mfrac><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mfrac><mrow><mi>n</mi><mi>!</mi></mrow><mrow><mi>k</mi><mi>!</mi><mo stretchy="false" form="prefix">(</mo><mi>n</mi><mo>−</mo><mi>k</mi><mo stretchy="false" form="postfix">)</mo><mi>!</mi></mrow></mfrac></mrow><annotation encoding="application/x-tex">\binom{n}{k} = \frac{n!}{k!(n-k)!}</annotation></semantics></math></p>
+<p>While this distribution is mathematically accurate, computing
+binomial probabilities for large values of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math>
+without modern computing becomes increasingly difficult.</p>
+<p>In his Doctrine of Chances, De Moivre laid out that you can
+accurately approximate the discrete Binomial distribution using the
+continuous normal distribution (Seneta, 2014). It was the first recorded
+instance of the continuous normal equation. Although the normal
+distribution is referred to as the “Gaussian Distribution” today, De
+Moivre was the first to formally discover it in his 1733 treatise
+(Stigler, 2002).</p>
+<p>Beginning with Stirling’s approximation,</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mi>!</mi><mo>≈</mo><msqrt><mrow><mn>2</mn><mi>π</mi><mi>n</mi></mrow></msqrt><msup><mrow><mo stretchy="true" form="prefix">(</mo><mfrac><mi>n</mi><mi>e</mi></mfrac><mo stretchy="true" form="postfix">)</mo></mrow><mi>n</mi></msup></mrow><annotation encoding="application/x-tex">n! \approx \sqrt{2\pi n}\left(\frac{n}{e}\right)^n</annotation></semantics></math></p>
+<p>De Moivre inserted this approximation equation into the binomial
+distribution formula and eventually arrived at the probability
+approximation of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">exp</mi><mo>&#8289;</mo></mrow><mrow><mo stretchy="true" form="prefix">(</mo><mi>−</mi><mfrac><msup><mi>x</mi><mn>2</mn></msup><mn>2</mn></mfrac><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\exp\left(-\frac{x^2}{2}\right)</annotation></semantics></math></p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">exp</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><mi>−</mi><msup><mi>x</mi><mn>2</mn></msup><mi>/</mi><mn>2</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\exp(-x^2/2)</annotation></semantics></math></p>
+<p>To De Moivre, this was a handy approximation that he could use to
+calculate probabilities in more complicated games of chance. To a
+historian, this was the crucial first step to discovering the most
+important probability distribution on which hypothesis testing
+assumptions rely (Stahl, 2006). It was not until Gauss’s applied work in
+astronomy and Laplace’s additional mathematical rigor that the normal
+distribution equation was more formalized.</p>
+<p>Carl Friedrich Gauss (1777-1855) found that measuring the same
+quantity often led to inconsistent results due to measurement error
+(Stahl, 2006). His goal was to model these errors to find the most
+likely measurement, the one that maximized his function’s
+likelihood.</p>
+<p>One of Gauss’s key results was that, under the assumption of normally
+distributed errors, the most likely estimate of a true parameter is
+obtained by minimizing the sum of squared deviations, which leads to the
+arithmetic mean.</p>
+<p>Assume that
+<math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>X</mi><mn>1</mn></msub><mo>,</mo><msub><mi>X</mi><mn>2</mn></msub><mo>,</mo><mi>…</mi><mo>,</mo><msub><mi>X</mi><mi>n</mi></msub><mover><mo>∼</mo><mrow><mi>i</mi><mi>i</mi><mi>d</mi></mrow></mover><mi>𝒩</mi><mo stretchy="false" form="prefix">(</mo><mi>μ</mi><mo>,</mo><msup><mi>σ</mi><mn>2</mn></msup><mo stretchy="false" form="postfix">)</mo><mo>,</mo></mrow><annotation encoding="application/x-tex">X_1, X_2, \dots, X_n \overset{iid}{\sim} \mathcal{N}(\mu, \sigma^2),</annotation></semantics></math></p>
+<div class="center">
+<p><strong>Step 1: Likelihood function</strong></p>
+</div>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>L</mi><mo stretchy="false" form="prefix">(</mo><mi>μ</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><munderover><mo>∏</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>n</mi></munderover><mfrac><mn>1</mn><msqrt><mrow><mn>2</mn><mi>π</mi><msup><mi>σ</mi><mn>2</mn></msup></mrow></msqrt></mfrac><mrow><mi mathvariant="normal">exp</mi><mo>&#8289;</mo></mrow><mrow><mo stretchy="true" form="prefix">(</mo><mi>−</mi><mfrac><mrow><mo stretchy="false" form="prefix">(</mo><msub><mi>x</mi><mi>i</mi></msub><mo>−</mo><mi>μ</mi><msup><mo stretchy="false" form="postfix">)</mo><mn>2</mn></msup></mrow><mrow><mn>2</mn><msup><mi>σ</mi><mn>2</mn></msup></mrow></mfrac><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">L(\mu) = \prod_{i=1}^n \frac{1}{\sqrt{2\pi\sigma^2}}
+\exp\left(-\frac{(x_i - \mu)^2}{2\sigma^2}\right)</annotation></semantics></math></p>
+<div class="center">
+<p><strong>Step 2: Log-likelihood</strong></p>
+</div>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ℓ</mi><mo stretchy="false" form="prefix">(</mo><mi>μ</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mi>−</mi><mfrac><mi>n</mi><mn>2</mn></mfrac><mrow><mi mathvariant="normal">log</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><mn>2</mn><mi>π</mi><msup><mi>σ</mi><mn>2</mn></msup><mo stretchy="false" form="postfix">)</mo><mo>−</mo><mfrac><mn>1</mn><mrow><mn>2</mn><msup><mi>σ</mi><mn>2</mn></msup></mrow></mfrac><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>n</mi></munderover><mo stretchy="false" form="prefix">(</mo><msub><mi>x</mi><mi>i</mi></msub><mo>−</mo><mi>μ</mi><msup><mo stretchy="false" form="postfix">)</mo><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">\ell(\mu) = -\frac{n}{2}\log(2\pi\sigma^2)
+-\frac{1}{2\sigma^2}\sum_{i=1}^n (x_i - \mu)^2</annotation></semantics></math></p>
+<p>Since the first term does not depend on
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>μ</mi><annotation encoding="application/x-tex">\mu</annotation></semantics></math>,
+maximizing
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ℓ</mi><mo stretchy="false" form="prefix">(</mo><mi>μ</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\ell(\mu)</annotation></semantics></math>
+is equivalent to minimizing:
+<math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>n</mi></munderover><mo stretchy="false" form="prefix">(</mo><msub><mi>x</mi><mi>i</mi></msub><mo>−</mo><mi>μ</mi><msup><mo stretchy="false" form="postfix">)</mo><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">\sum_{i=1}^n (x_i - \mu)^2</annotation></semantics></math></p>
+<div class="center">
+<p><strong>Step 3: Differentiate and solve</strong></p>
+</div>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mi>n</mi><mi>μ</mi><mo>−</mo><mn>2</mn><mo>∑</mo><msub><mi>x</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">2n\mu - 2\sum x_i</annotation></semantics></math></p>
+<p>Set equal to zero:
+<math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mi>n</mi><mi>μ</mi><mo>−</mo><mn>2</mn><mo>∑</mo><msub><mi>x</mi><mi>i</mi></msub><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">2n\mu - 2\sum x_i = 0</annotation></semantics></math></p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>μ</mi><mo>=</mo><mfrac><mn>1</mn><mi>n</mi></mfrac><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>n</mi></munderover><msub><mi>x</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">\mu = \frac{1}{n}\sum_{i=1}^n x_i</annotation></semantics></math></p>
+<div class="center">
+<p><strong>Conclusion</strong></p>
+</div>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mover><mi>μ</mi><mo accent="true">̂</mo></mover><mrow><mi>M</mi><mi>L</mi><mi>E</mi></mrow></msub><mo>=</mo><mover><mi>x</mi><mo accent="true">‾</mo></mover></mrow><annotation encoding="application/x-tex">\hat{\mu}_{MLE} = \bar{x}</annotation></semantics></math></p>
+<p>Thus, the sample mean is the maximum likelihood estimator of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>μ</mi><annotation encoding="application/x-tex">\mu</annotation></semantics></math>
+under the Normal model.</p>
+<p>The normal distribution above was derived as the only error
+distribution consistent with Gauss’s three assumptions. This proof
+provided the foundation that later statisticians needed to construct
+formal tests of significance. If errors are normal, then deviations from
+an expected hypothesis can be measured and compared. While De Moivre had
+shown that the binomial distribution converged to the normal
+distribution for sample sizes, he had not yet generalized this principle
+to other probability distributions. Pierre-Simon Laplace (1749-1827)
+achieved this in 1812 with his book <em>Théorie Analytique des
+Probabilités</em> (Stahl, 2006). His proof is known as the Central Limit
+Theorem (CLT), which upholds all hypothesis testing frameworks. Included
+below is a structured sketch of the CLT proof.</p>
+<div class="center">
+<div class="minipage">
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mtable><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"><mn>1</mn><mi>.</mi><mspace width="0.278em"></mspace></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mrow><mtext mathvariant="normal">Draw samples from any distribution: </mtext><mspace width="0.333em"></mspace></mrow><msub><mi>X</mi><mn>1</mn></msub><mo>,</mo><msub><mi>X</mi><mn>2</mn></msub><mo>,</mo><mi>…</mi><mo>,</mo><msub><mi>X</mi><mi>n</mi></msub></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mrow><mtext mathvariant="normal">Compute the sample mean </mtext><mspace width="0.333em"></mspace></mrow><mover><mi>X</mi><mo accent="true">‾</mo></mover><mo>=</mo><mfrac><mn>1</mn><mi>n</mi></mfrac><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>n</mi></munderover><msub><mi>X</mi><mi>i</mi></msub></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"><mn>2</mn><mi>.</mi><mspace width="0.278em"></mspace></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mrow><mtext mathvariant="normal">Standardize the sample mean: </mtext><mspace width="0.333em"></mspace></mrow><mi>Z</mi><mo>=</mo><mfrac><mrow><mover><mi>X</mi><mo accent="true">‾</mo></mover><mo>−</mo><mi>μ</mi></mrow><mrow><mi>σ</mi><mi>/</mi><msqrt><mi>n</mi></msqrt></mrow></mfrac></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"><mn>3</mn><mi>.</mi><mspace width="0.278em"></mspace></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mrow><mtext mathvariant="normal">Consider the moment generating function (MGF) of </mtext><mspace width="0.333em"></mspace></mrow><mi>Z</mi></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"><mn>4</mn><mi>.</mi><mspace width="0.278em"></mspace></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mrow><mtext mathvariant="normal">Expand the MGF using a Taylor series about </mtext><mspace width="0.333em"></mspace></mrow><mn>0</mn></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"><mn>5</mn><mi>.</mi><mspace width="0.278em"></mspace></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mrow><mtext mathvariant="normal">Substitute the standardized form of </mtext><mspace width="0.333em"></mspace></mrow><mover><mi>X</mi><mo accent="true">‾</mo></mover></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"><mn>6</mn><mi>.</mi><mspace width="0.278em"></mspace></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mrow><mtext mathvariant="normal">Take the limit as </mtext><mspace width="0.333em"></mspace></mrow><mi>n</mi><mo>→</mo><mi>∞</mi><mo>,</mo><mspace width="0.222em"></mspace><mo>⇒</mo><msub><mi>M</mi><mi>Z</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo stretchy="false" form="postfix">)</mo><mo>→</mo><msup><mi>e</mi><mrow><msup><mi>t</mi><mn>2</mn></msup><mi>/</mi><mn>2</mn></mrow></msup></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"><mn>7</mn><mi>.</mi><mspace width="0.278em"></mspace></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mrow><mtext mathvariant="normal">Conclusion: </mtext><mspace width="0.333em"></mspace></mrow><mi>Z</mi><mover><mo>→</mo><mi>d</mi></mover><mi>𝒩</mi><mo stretchy="false" form="prefix">(</mo><mn>0</mn><mo>,</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mtext mathvariant="normal">(Central Limit Theorem)</mtext></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mrow><mtext mathvariant="normal">Sample means become approximately normal as </mtext><mspace width="0.333em"></mspace></mrow><mi>n</mi><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> grows.</mtext></mrow></mtd></mtr></mtable><annotation encoding="application/x-tex">\begin{aligned}
+1.\;&amp; \text{Draw samples from any distribution: } X_1, X_2, \dots, X_n \\
+   &amp; \text{Compute the sample mean } \bar{X} = \frac{1}{n}\sum_{i=1}^n X_i \\[6pt]
+2.\;&amp; \text{Standardize the sample mean: } 
+Z = \frac{\bar{X} - \mu}{\sigma/\sqrt{n}} \\[6pt]
+3.\;&amp; \text{Consider the moment generating function (MGF) of } Z \\[6pt]
+4.\;&amp; \text{Expand the MGF using a Taylor series about } 0 \\[6pt]
+5.\;&amp; \text{Substitute the standardized form of } \bar{X} \\[6pt]
+6.\;&amp; \text{Take the limit as } n \to \infty,\ \Rightarrow M_Z(t) \to e^{t^2/2} \\[6pt]
+7.\;&amp; \text{Conclusion: } Z \xrightarrow{d} \mathcal{N}(0,1) \\
+&amp; \text{(Central Limit Theorem)} \\
+&amp; \text{Sample means become approximately normal as } n \text{ grows.}
+\end{aligned}</annotation></semantics></math></p>
+</div>
+</div>
+<p>This proof shows that as the number of samples grows large, the
+distribution of sample means will converge to a normal distribution
+regardless of the shape of the underlying population distribution from
+which the samples were drawn. This result is the backbone of classical
+hypothesis testing. It means that for the common situation when the
+distribution of the population is unknown, the behavior of sample means
+remains predictable (Stahl, 2006). This paved the way for future
+statisticians to develop methods that assign probabilities to observed
+outcomes and make inferences about population parameters, such as the
+Chi-Square test, the t-test for mean differences, and the Analysis of
+Variance (ANOVA).</p>
+</section>
+<section id="the-birth-of-statistical-tests" class="level1 unnumbered">
+<h1 class="unnumbered">The Birth of Statistical Tests</h1>
+<p>Entering the 20th century, the growing work in empirical science and
+the collection of large datasets created a need for systematic methods
+to assess whether observed patterns could be attributed to random chance
+(Baird, 2005). Among the first major contributions were those of Karl
+Pearson, an applied mathematician who first introduced the chi-square
+test to evaluate goodness-of-fit for categorical data (Pearson, 1900;
+Plackett, 1983). Pearson also founded Biometrika in 1901, establishing
+the first journal dedicated to the mathematical study of biology and
+statistical problems (Plackett, 1983). The journal gave statistical
+researchers a platform for this emerging discipline. William Sealy
+Gosset, a friend of Pearson and a statistician for Guinness Brewery,
+later developed the t-distribution to address issues with small sample
+experiments (Read, 2005). Each of these methods paved the way for
+testing uncertainty and laid the foundation for modern statistical
+inference.</p>
+<p>In his 1900 paper, Karl Pearson outlines a revolutionary approach to
+evaluating the alignment of a theoretical probability distribution to a
+set of observed values. While prior researchers had investigated this
+theoretical comparison, each method relied on the overarching assumption
+that the observed data came from a normally distributed population
+(Placket, 1983). Pearson’s Chi-Square
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>χ</mi><mn>2</mn></msup><annotation encoding="application/x-tex">\chi^2</annotation></semantics></math>)
+test for goodness of fit allows for the comparison of observations to a
+theoretical distribution, without the assumption of normality (Plackett,
+1983). His test generalized to all types of distributions, giving
+applied researchers more freedom in their analysis methods. The formula
+for the
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>χ</mi><mn>2</mn></msup><annotation encoding="application/x-tex">\chi^2</annotation></semantics></math>
+statistic is given below,</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>χ</mi><mn>2</mn></msup><mo>=</mo><mo>∑</mo><mfrac><mrow><mo stretchy="false" form="prefix">(</mo><mi>O</mi><mo>−</mo><mi>E</mi><msup><mo stretchy="false" form="postfix">)</mo><mn>2</mn></msup></mrow><mi>E</mi></mfrac></mrow><annotation encoding="application/x-tex">\chi^2 = \sum \frac{(O - E)^2}{E}</annotation></semantics></math></p>
+<p>where the statistic is calculated as the sum of the squared
+deviations between observed (O) and expected frequencies (E), each
+divided by the expected frequency, across all categories.</p>
+<p>Pearson’s paper was also one of the first to formally define the
+p-value. In this case, it can be interpreted as the probability of the
+discrepancies between observed and expected frequencies as extreme as
+those observed, due solely to random chance, assuming the theoretical
+distribution is correct.</p>
+<p>A famous application of this work can be conducted on the work of
+Ladislaus von Bortkewitsch, where he recorded the frequency of deaths
+due to horse kicks from 1875 to 1894 in the Prussian army (Preece et
+al., 1988). By comparing the observed horse kick death frequencies to
+theoretical ones deduced from a probability distribution, we can
+evaluate whether the distribution is a good fit to the data.</p>
+<p>Let’s say we believe this data follows a Poisson Distribution, given
+by</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo stretchy="false" form="prefix">(</mo><mi>X</mi><mo>=</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mfrac><mrow><msup><mi>e</mi><mrow><mi>−</mi><mi>λ</mi></mrow></msup><msup><mi>λ</mi><mi>x</mi></msup></mrow><mrow><mi>x</mi><mi>!</mi></mrow></mfrac><mo>,</mo><mspace width="1.0em"></mspace><mi>x</mi><mo>=</mo><mn>0</mn><mo>,</mo><mn>1</mn><mo>,</mo><mn>2</mn><mo>,</mo><mi>…</mi></mrow><annotation encoding="application/x-tex">P(X = x) = \frac{e^{-\lambda}\lambda^x}{x!}, \quad x = 0,1,2,\dots</annotation></semantics></math>
+with the distributional mean</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>λ</mi><mo>=</mo><mfrac><mn>122</mn><mn>200</mn></mfrac><mo>=</mo><mn>0.61</mn></mrow><annotation encoding="application/x-tex">\lambda = \frac{122}{200} = 0.61</annotation></semantics></math></p>
+<p>We begin with a frequency table showing the observed and expected
+counts of deaths by horse kicks</p>
+<div id="tab:poisson_freq">
+<table>
+<caption>Observed and Expected Frequencies for Number of Deaths Under a
+Poisson Distribution
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>λ</mi><mo>=</mo><mn>0.61</mn></mrow><annotation encoding="application/x-tex">\lambda = 0.61</annotation></semantics></math>)</caption>
+<thead>
+<tr>
+<th style="text-align: center;"><strong>Number of Deaths
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math>)</strong></th>
+<th style="text-align: center;"><strong>Observed Frequency
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>O</mi><annotation encoding="application/x-tex">O</annotation></semantics></math>)</strong></th>
+<th style="text-align: center;"><strong>Expected Frequency
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>E</mi><annotation encoding="application/x-tex">E</annotation></semantics></math>)</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">109</td>
+<td style="text-align: center;">108.7</td>
+</tr>
+<tr>
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">65</td>
+<td style="text-align: center;">66.3</td>
+</tr>
+<tr>
+<td style="text-align: center;">2</td>
+<td style="text-align: center;">22</td>
+<td style="text-align: center;">20.2</td>
+</tr>
+<tr>
+<td style="text-align: center;">3</td>
+<td style="text-align: center;">3</td>
+<td style="text-align: center;">4.1</td>
+</tr>
+<tr>
+<td style="text-align: center;">4</td>
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">0.6</td>
+</tr>
+<tr>
+<td style="text-align: center;">5+</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">0.1</td>
+</tr>
+<tr>
+<td style="text-align: center;">Total</td>
+<td style="text-align: center;">200</td>
+<td style="text-align: center;">200.0</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="flushleft">
+<p><em>Note</em>. Expected frequencies are based on a Poisson
+distribution with mean
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>λ</mi><mo>=</mo><mn>0.61</mn></mrow><annotation encoding="application/x-tex">\lambda = 0.61</annotation></semantics></math>.</p>
+</div>
+<p>Applying Pearson’s Goodness of Fit Test,</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>X</mi><mn>2</mn></msup><mo>=</mo><mo>∑</mo><mfrac><mrow><mo stretchy="false" form="prefix">(</mo><mi>O</mi><mo>−</mo><mi>E</mi><msup><mo stretchy="false" form="postfix">)</mo><mn>2</mn></msup></mrow><mi>E</mi></mfrac><mo>=</mo><mn>0.8485</mn></mrow><annotation encoding="application/x-tex">X^2 = \sum \frac{(O-E)^2}{E} = 0.8485</annotation></semantics></math></p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo stretchy="false" form="prefix">(</mo><msup><mi>X</mi><mn>2</mn></msup><mo>&gt;</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mn>0.973837</mn></mrow><annotation encoding="application/x-tex">P(X^2 &gt; x) = 0.973837</annotation></semantics></math></p>
+<p>The chi-square goodness-of-fit statistic of approximately 0.85 is
+very small, indicating that the observed frequencies are very close to
+the expected frequencies under the Poisson(0.61) model. This suggests
+there is little evidence of discrepancy between the data and the assumed
+Poisson distribution.</p>
+</section>
+<section id="t-distribution" class="level1 unnumbered">
+<h1 class="unnumbered">t-Distribution</h1>
+<p>Just one year before Pearson’s Chi-Square paper, chemistry graduate
+William Sealy Gosset began working for Guinness brewing, performing
+quality control analyses on the beer (Read, 2005). Gosset often found
+his quality control experiments to have small sample sizes, to a degree
+that assumptions about their distribution would be ill-advised. This led
+him to question the distributional assumptions that were commonplace in
+small-sample experiments at the time. In 1908, Gosset published his
+paper, The Probable Error of a Mean in Pearson’s Biometrika journal
+(Read, 2005). Historically, Guinness had barred its employees from
+publishing in academic journals, fearing that publication could leak
+industry secrets and innovation (Read, 2005). As a result, Gosset
+published his paper under the pseudonym “Student”, after whom the modern
+t-test is named.</p>
+<p>At the time, the normal distribution was the standard approach to
+tests comparing averages, with most researchers carrying on under the
+assumption that their sample came from a normal distribution (Read,
+2005). The z-statistic, which follows a normal distribution with a mean
+of 0 and a standard deviation of 1, is given below.</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>z</mi><mo>=</mo><mfrac><mrow><mover><mi>x</mi><mo accent="true">‾</mo></mover><mo>−</mo><mi>μ</mi></mrow><mrow><mi>σ</mi><mi>/</mi><msqrt><mi>n</mi></msqrt></mrow></mfrac></mrow><annotation encoding="application/x-tex">z = \frac{\bar{x} - \mu}{\sigma/\sqrt{n}}</annotation></semantics></math></p>
+<p>where
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mover><mi>x</mi><mo accent="true">‾</mo></mover><annotation encoding="application/x-tex">\bar{x}</annotation></semantics></math>
+is the sample mean,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>μ</mi><annotation encoding="application/x-tex">\mu</annotation></semantics></math>
+is the population mean,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>σ</mi><annotation encoding="application/x-tex">\sigma</annotation></semantics></math>
+is the population standard deviation, and <em>n</em> is the sample size.
+Before Gosset’s work, most researchers would substitute the sample
+standard deviation <em>s</em>, where</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>s</mi><mo>=</mo><msqrt><mrow><mfrac><mn>1</mn><mrow><mi>n</mi><mo>−</mo><mn>1</mn></mrow></mfrac><mo>∑</mo><mo stretchy="false" form="prefix">(</mo><msub><mi>x</mi><mi>i</mi></msub><mo>−</mo><mover><mi>x</mi><mo accent="true">‾</mo></mover><msup><mo stretchy="false" form="postfix">)</mo><mn>2</mn></msup></mrow></msqrt></mrow><annotation encoding="application/x-tex">s = \sqrt{\frac{1}{n-1} \sum (x_i - \bar{x})^2}</annotation></semantics></math></p>
+<p>However, Gosset pointed out that this substitution is
+methodologically wrong, and it does not follow the normal distribution
+(Read, 2005). Instead, he aimed to derive this unknown distribution to
+account for the additional small sample uncertainty introduced by using
+the sample standard deviation.</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>t</mi><mo>=</mo><mfrac><mrow><mover><mi>x</mi><mo accent="true">‾</mo></mover><mo>−</mo><mi>μ</mi></mrow><mrow><mi>s</mi><mi>/</mi><msqrt><mi>n</mi></msqrt></mrow></mfrac></mrow><annotation encoding="application/x-tex">t = \frac{\bar{x} - \mu}{s/\sqrt{n}}</annotation></semantics></math></p>
+<p>Gosset’s paper addressed a practical problem that had unknowingly
+plagued small-sample research across fields. Researchers using the
+prevailing z-based method were reaching judgments that could "become
+altogether misleading" (Student, 1908). The t-distribution corrected
+this by explicitly accounting for the additional uncertainty introduced
+when the sample variance is used in place of the population variance.
+The applications of the small-sample method appear across fields. In
+agriculture, statisticians built experimental designs on the t-test for
+small field trials. In medicine, it became the backbone of clinical
+research, where logistical constraints do not allow for large samples.
+Paired and two-sample t-tests are the standard tools in pharmaceutical
+drug trials today. Throughout the twentieth century, it became the
+default hypothesis test in psychology, economics, and sociology
+(Salsburg, 2014). In modern statistics, it appears as the distribution
+for every coefficient in ordinary least squares regression. In summary,
+the t-distribution is now a foundational principle of statistical
+reasoning.</p>
+<p>To demonstrate its broad applications, I will demonstrate an example
+in a scenario Gosset could have found himself in working for Guinness.
+Suppose the overall average extract yield under Guinness’s current
+barley is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>μ</mi><mn>0</mn></msub><annotation encoding="application/x-tex">\mu_0</annotation></semantics></math>
+= 72 units. Gosset runs trials on a new barley variety across n = 8
+small batches, since this is all that could be collected before the
+company commits to a full purchase. Guinness wants to know if it would
+be best to switch to this new crop variety for higher yields. He records
+the following yields:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mtext mathvariant="bold">𝐎𝐛𝐬𝐞𝐫𝐯𝐞𝐝 𝐘𝐢𝐞𝐥𝐝𝐬: </mtext><mspace width="0.333em"></mspace></mrow><mn>65</mn><mo>,</mo><mspace width="0.278em"></mspace><mn>70</mn><mo>,</mo><mspace width="0.278em"></mspace><mn>68</mn><mo>,</mo><mspace width="0.278em"></mspace><mn>74</mn><mo>,</mo><mspace width="0.278em"></mspace><mn>66</mn><mo>,</mo><mspace width="0.278em"></mspace><mn>71</mn><mo>,</mo><mspace width="0.278em"></mspace><mn>63</mn><mo>,</mo><mspace width="0.278em"></mspace><mn>69</mn></mrow><annotation encoding="application/x-tex">\textbf{Observed Yields: } 65,\;70,\;68,\;74,\;66,\;71,\;63,\;69</annotation></semantics></math></p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mtext mathvariant="bold">𝐒𝐚𝐦𝐩𝐥𝐞 𝐌𝐞𝐚𝐧: </mtext><mspace width="0.333em"></mspace></mrow><mover><mi>X</mi><mo accent="true">‾</mo></mover><mo>=</mo><mfrac><mrow><mo>∑</mo><msub><mi>X</mi><mi>i</mi></msub></mrow><mi>n</mi></mfrac><mo>=</mo><mfrac><mrow><mn>65</mn><mo>+</mo><mn>70</mn><mo>+</mo><mn>68</mn><mo>+</mo><mn>74</mn><mo>+</mo><mn>66</mn><mo>+</mo><mn>71</mn><mo>+</mo><mn>63</mn><mo>+</mo><mn>69</mn></mrow><mn>8</mn></mfrac><mo>=</mo><mfrac><mn>546</mn><mn>8</mn></mfrac><mo>=</mo><mn>68.25</mn></mrow><annotation encoding="application/x-tex">\textbf{Sample Mean: } \bar{X} = \frac{\sum X_i}{n}
+= \frac{65+70+68+74+66+71+63+69}{8}
+= \frac{546}{8}
+= 68.25</annotation></semantics></math></p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mtext mathvariant="bold">𝐒𝐚𝐦𝐩𝐥𝐞 𝐒𝐭𝐚𝐧𝐝𝐚𝐫𝐝 𝐃𝐞𝐯𝐢𝐚𝐭𝐢𝐨𝐧: </mtext><mspace width="0.333em"></mspace></mrow><annotation encoding="application/x-tex">\textbf{Sample Standard Deviation: }</annotation></semantics></math></p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>s</mi><mo>=</mo><msqrt><mfrac><mrow><mo>∑</mo><mo stretchy="false" form="prefix">(</mo><msub><mi>X</mi><mi>i</mi></msub><mo>−</mo><mover><mi>X</mi><mo accent="true">‾</mo></mover><msup><mo stretchy="false" form="postfix">)</mo><mn>2</mn></msup></mrow><mrow><mi>n</mi><mo>−</mo><mn>1</mn></mrow></mfrac></msqrt></mrow><annotation encoding="application/x-tex">s = \sqrt{\frac{\sum (X_i-\bar{X})^2}{n-1}}</annotation></semantics></math></p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>=</mo><msqrt><mfrac><mrow><mo stretchy="false" form="prefix">(</mo><mn>65</mn><mo>−</mo><mn>68.25</mn><msup><mo stretchy="false" form="postfix">)</mo><mn>2</mn></msup><mo>+</mo><mo stretchy="false" form="prefix">(</mo><mn>70</mn><mo>−</mo><mn>68.25</mn><msup><mo stretchy="false" form="postfix">)</mo><mn>2</mn></msup><mo>+</mo><mi>.</mi><mi>.</mi><mi>.</mi><mo>+</mo><mo stretchy="false" form="prefix">(</mo><mn>69</mn><mo>−</mo><mn>68.25</mn><msup><mo stretchy="false" form="postfix">)</mo><mn>2</mn></msup></mrow><mn>7</mn></mfrac></msqrt></mrow><annotation encoding="application/x-tex">= \sqrt{
+\frac{
+(65-68.25)^2 + (70-68.25)^2 + ... + (69-68.25)^2
+}{7}
+}</annotation></semantics></math></p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>=</mo><msqrt><mfrac><mn>87.5</mn><mn>7</mn></mfrac></msqrt><mo>=</mo><msqrt><mn>12.5</mn></msqrt><mo>=</mo><mn>3.536</mn></mrow><annotation encoding="application/x-tex">= \sqrt{\frac{87.5}{7}}
+= \sqrt{12.5}
+= 3.536</annotation></semantics></math></p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mtext mathvariant="bold">𝐓𝐞𝐬𝐭 𝐒𝐭𝐚𝐭𝐢𝐬𝐭𝐢𝐜:</mtext><annotation encoding="application/x-tex">\textbf{Test Statistic:}</annotation></semantics></math></p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>t</mi><mo>=</mo><mfrac><mrow><mover><mi>X</mi><mo accent="true">‾</mo></mover><mo>−</mo><msub><mi>μ</mi><mn>0</mn></msub></mrow><mrow><mi>s</mi><mi>/</mi><msqrt><mi>n</mi></msqrt></mrow></mfrac></mrow><annotation encoding="application/x-tex">t = \frac{\bar{X}-\mu_0}{s/\sqrt{n}}</annotation></semantics></math></p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>=</mo><mfrac><mrow><mn>68.25</mn><mo>−</mo><mn>72</mn></mrow><mrow><mn>3.536</mn><mi>/</mi><msqrt><mn>8</mn></msqrt></mrow></mfrac><mo>=</mo><mfrac><mrow><mi>−</mi><mn>3.75</mn></mrow><mn>1.25</mn></mfrac><mo>=</mo><mi>−</mi><mn>3.000</mn></mrow><annotation encoding="application/x-tex">= \frac{68.25-72}{3.536/\sqrt{8}}
+= \frac{-3.75}{1.25}
+= -3.000</annotation></semantics></math></p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mtext mathvariant="bold">𝐏-𝐕𝐚𝐥𝐮𝐞:</mtext><annotation encoding="application/x-tex">\textbf{P-Value:}</annotation></semantics></math></p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo stretchy="false" form="prefix">(</mo><mi>T</mi><mo>≤</mo><mi>−</mi><mn>3.000</mn><mo stretchy="false" form="postfix">)</mo><mo>≈</mo><mn>0.020</mn></mrow><annotation encoding="application/x-tex">P(T \leq -3.000) \approx 0.020</annotation></semantics></math></p>
+<p>Given a low p-value corresponding to our t-statistic, Gosset would
+infer that the new barley variety is likely to produce lower extract
+yields compared to the current barley. It is worth noting, however, that
+Gosset would not have framed his conclusion in the same terms that we
+use today. Significance tests like these aim to answer whether the
+observed difference was large enough to act upon. The formalization of
+hypothesis testing did not come until the next 15 years, with the
+rigorous work of Ronald Fisher building on both Gosset’s and Pearson’s
+ideas.</p>
+</section>
+<section id="fisher-and-anova" class="level1 unnumbered">
+<h1 class="unnumbered">Fisher and ANOVA</h1>
+<p>There are few names as synonymous with the field of statistics as Sir
+Ronald Aylmer Fisher. Many statistical achievements can be attributed to
+Fisher, such as Maximum Likelihood Estimation (MLE), experimental
+design, the correlation coefficient distribution, analysis of variance
+(ANOVA), and significance testing frameworks (Box &amp; Edwards, 2005).
+He developed many of these testing methods as a result of conducting
+agricultural experiments at the Rothamsted Experimental Station in
+England, culminating in his book Statistical Methods for Research
+Workers. This book was one of the first of its kind in the field,
+serving as a reference tool for the common research worker (Fisher,
+1925). Fisher prioritized simplicity and understanding over mathematical
+rigor, sometimes even facing criticism for doing so (Box &amp; Edwards,
+2005). It was also in this book and subsequent works that Fisher
+formally defined the methods of significance testing, not to be confused
+with hypothesis testing, which did not come until later.</p>
+<p>His work established several foundational concepts, including the
+null hypothesis and the p-value as a probabilistic form of evidence
+against said hypothesis (Fisher, 1925). The null hypothesis can be
+viewed as the baseline against which a scientist is testing. By way of
+example, a medical researcher may be testing the effectiveness of a new
+pharmaceutical drug in reducing adverse symptoms. The null hypothesis
+would typically state that the drug has no effect (null) on reducing
+adverse symptoms and is ineffective. It is then up to the researcher to
+gather evidence against that claim, known as a p-value. As famously set
+by Fisher, we can usually reject the claim of the null hypothesis if the
+probability (p-value) of observing the results given the hypothesis is
+true is below 5% (Fisher, 1925).</p>
+<p>Fisher’s invaluable contributions to hypothesis testing could not be
+discussed without mentioning his Analysis of Variance (ANOVA) test for
+comparing multiple groups. While studying at Rothamsted Agricultural
+Station, he worked with complex data spanning multiple planting sites
+and crop variations (Box &amp; Edwards, 2005). His method of comparing
+the means among three or more groups, such as the average growth among
+multiple crop varieties, involves comparing within-group variation with
+the between-group variation. If the within-group variance is much lower
+than the between-group variance, the test will yield a significant
+result, meaning at least one of the groups differs from another (Fisher,
+1925).</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>S</mi><msub><mi>S</mi><mtext mathvariant="normal">total</mtext></msub><mo>=</mo><mi>S</mi><msub><mi>S</mi><mtext mathvariant="normal">within</mtext></msub><mo>+</mo><mi>S</mi><msub><mi>S</mi><mtext mathvariant="normal">between</mtext></msub></mrow><annotation encoding="application/x-tex">SS_{\text{total}} = SS_{\text{within}} + SS_{\text{between}}</annotation></semantics></math></p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>S</mi><msub><mi>S</mi><mtext mathvariant="normal">within</mtext></msub><mo>=</mo><munderover><mo>∑</mo><mrow><mi>j</mi><mo>=</mo><mn>1</mn></mrow><mi>k</mi></munderover><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><msub><mi>n</mi><mi>j</mi></msub></munderover><mo stretchy="false" form="prefix">(</mo><msub><mi>x</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>−</mo><msub><mover><mi>x</mi><mo accent="true">‾</mo></mover><mi>j</mi></msub><msup><mo stretchy="false" form="postfix">)</mo><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">SS_{\text{within}} = \sum_{j=1}^{k} \sum_{i=1}^{n_j} (x_{ij} - \bar{x}_j)^2</annotation></semantics></math></p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>S</mi><msub><mi>S</mi><mtext mathvariant="normal">between</mtext></msub><mo>=</mo><munderover><mo>∑</mo><mrow><mi>j</mi><mo>=</mo><mn>1</mn></mrow><mi>k</mi></munderover><msub><mi>n</mi><mi>j</mi></msub><mo stretchy="false" form="prefix">(</mo><msub><mover><mi>x</mi><mo accent="true">‾</mo></mover><mi>j</mi></msub><mo>−</mo><mover><mi>x</mi><mo accent="true">‾</mo></mover><msup><mo stretchy="false" form="postfix">)</mo><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">SS_{\text{between}} = \sum_{j=1}^{k} n_j (\bar{x}_j - \bar{x})^2</annotation></semantics></math></p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>M</mi><msub><mi>S</mi><mtext mathvariant="normal">between</mtext></msub><mo>=</mo><mfrac><mrow><mi>S</mi><msub><mi>S</mi><mtext mathvariant="normal">between</mtext></msub></mrow><mrow><mi>k</mi><mo>−</mo><mn>1</mn></mrow></mfrac></mrow><annotation encoding="application/x-tex">MS_{\text{between}} = \frac{SS_{\text{between}}}{k - 1}</annotation></semantics></math></p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>M</mi><msub><mi>S</mi><mtext mathvariant="normal">within</mtext></msub><mo>=</mo><mfrac><mrow><mi>S</mi><msub><mi>S</mi><mtext mathvariant="normal">within</mtext></msub></mrow><mrow><mi>N</mi><mo>−</mo><mi>k</mi></mrow></mfrac></mrow><annotation encoding="application/x-tex">MS_{\text{within}} = \frac{SS_{\text{within}}}{N - k}</annotation></semantics></math></p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><mo>=</mo><mfrac><mrow><mi>M</mi><msub><mi>S</mi><mtext mathvariant="normal">between</mtext></msub></mrow><mrow><mi>M</mi><msub><mi>S</mi><mtext mathvariant="normal">within</mtext></msub></mrow></mfrac></mrow><annotation encoding="application/x-tex">F = \frac{MS_{\text{between}}}{MS_{\text{within}}}</annotation></semantics></math></p>
+<div class="center">
+<p><em>where</em>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math>
+= number of groups,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>n</mi><mi>j</mi></msub><annotation encoding="application/x-tex">n_j</annotation></semantics></math>
+= size of group
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>j</mi><annotation encoding="application/x-tex">j</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>N</mi><annotation encoding="application/x-tex">N</annotation></semantics></math>
+= total sample size,
+<math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mover><mi>x</mi><mo accent="true">‾</mo></mover><mi>j</mi></msub><mo>=</mo><mrow><mtext mathvariant="normal">mean of group </mtext><mspace width="0.333em"></mspace></mrow><mi>j</mi><mo>,</mo><mspace width="2.0em"></mspace><mover><mi>x</mi><mo accent="true">‾</mo></mover><mo>=</mo><mtext mathvariant="normal">grand mean</mtext></mrow><annotation encoding="application/x-tex">\bar{x}_j = \text{mean of group } j, \qquad \bar{x} = \text{grand mean}</annotation></semantics></math></p>
+</div>
+<p>Fisher’s ANOVA method was superior to Gosset’s <em>t</em>-test
+approach because it allowed the comparison of multiple group means
+simultaneously while controlling the overall Type I error rate (which I
+will explain later on). Instead of conducting many separate tests, ANOVA
+used a single variance ratio to determine whether a meaningful
+difference existed among 3+ groups.</p>
+<p>Fisher was adamant about his significance testing methods, so much so
+that any variation to it was met with fierce criticism. Where he had
+seen p-values as a continuous piece of evidence that should be taken
+with other information, statisticians Jerzy Neyman and Egon Pearson
+aimed to optimize the p-value into a decision-based framework. By
+formulating their decision method as an optimization problem of long-run
+outcomes, Neyman and Pearson took significance testing to its final form
+as we know it today.</p>
+</section>
+<section id="neyman-pearson-framework" class="level1 unnumbered">
+<h1 class="unnumbered">Neyman-Pearson Framework</h1>
+<p>Jerzy Neyman was a Polish mathematician who relocated to London in
+the 1920s, where he began collaborating with Egon Pearson, the son of
+prominent statistician Karl Pearson (Lehmann, 1993). Their joint work
+produced one of the largest reformulations in the history of statistics
+(Neyman &amp; Pearson, 1933).</p>
+<p>Fisher had already pioneered hypothesis testing with p-values and the
+null hypothesis, but Neyman and Pearson found this process incomplete
+(Lehmann, 1993). Fisher’s approach never specified what each analysis
+was testing against. Without an alternative hypothesis, the analyst had
+no basis for deciding how much evidence was enough for significance.
+Neyman and Pearson argued that this decision required specifying two
+competing hypotheses and explicitly balancing the costs of being wrong
+in either direction (Lehmann, 1993).</p>
+<p>Their central contribution was the Neyman-Pearson Lemma. Given a null
+hypothesis
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>H</mi><mn>0</mn></msub><annotation encoding="application/x-tex">H_0</annotation></semantics></math>
+and an alternative
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>H</mi><mi>a</mi></msub><annotation encoding="application/x-tex">H_a</annotation></semantics></math>,
+the most powerful or optimal test of size
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>α</mi><annotation encoding="application/x-tex">\alpha</annotation></semantics></math>
+rejects
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>H</mi><mn>0</mn></msub><annotation encoding="application/x-tex">H_0</annotation></semantics></math>
+when the likelihood ratio exceeds a threshold <em>k</em>:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Λ</mi><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mfrac><mrow><mi>ℒ</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>θ</mi><mn>1</mn></msub><mo stretchy="false" form="prefix">|</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo></mrow><mrow><mi>ℒ</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>θ</mi><mn>0</mn></msub><mo stretchy="false" form="prefix">|</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo></mrow></mfrac><mo>&gt;</mo><mi>k</mi></mrow><annotation encoding="application/x-tex">\Lambda(x) = \frac{\mathcal{L}(\theta_1 | x)}{\mathcal{L}(\theta_0 | x)} &gt; k</annotation></semantics></math></p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo stretchy="false" form="prefix">(</mo><mi mathvariant="normal">Λ</mi><mo>&gt;</mo><mi>k</mi><mo>∣</mo><msub><mi>H</mi><mn>0</mn></msub><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mi>α</mi></mrow><annotation encoding="application/x-tex">P(\Lambda &gt; k \mid H_0) = \alpha</annotation></semantics></math></p>
+<p>This guarantees that no other test at the same significance level can
+achieve higher power against Ha, meaning it is the uniformly most
+powerful test for simple hypotheses (Neyman &amp; Pearson, 1933). The
+framework introduced several ideas that Fisher’s approach missed. The
+alternative hypothesis
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>H</mi><mi>a</mi></msub><annotation encoding="application/x-tex">H_a</annotation></semantics></math>)
+made the researcher choose between two specific claims. Confidence
+intervals, developed by Neyman in 1937, specify a range such that,
+assuming repeated sampling, the true parameter falls within it at a rate
+of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>−</mo><mi>α</mi></mrow><annotation encoding="application/x-tex">1 - \alpha</annotation></semantics></math>
+(Neyman, 1937).</p>
+<p>The framework also gave formal names to the two ways a test can be
+incorrect. A Type I error (false positive) occurs when
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>H</mi><mn>0</mn></msub><annotation encoding="application/x-tex">H_0</annotation></semantics></math>
+is rejected despite being true; its probability is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>α</mi><annotation encoding="application/x-tex">\alpha</annotation></semantics></math>,
+the significance level, which the analyst chooses in advance. A Type II
+error (false negative) occurs when
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>H</mi><mn>0</mn></msub><annotation encoding="application/x-tex">H_0</annotation></semantics></math>
+is retained though Ha is true. Its probability is denoted
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>β</mi><annotation encoding="application/x-tex">\beta</annotation></semantics></math>.
+Statistical power
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>−</mo><mi>β</mi></mrow><annotation encoding="application/x-tex">1 - \beta</annotation></semantics></math>)
+measures the test’s ability to detect a true effect. Neyman and
+Pearson’s definitions lead to a tradeoff between
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>α</mi><annotation encoding="application/x-tex">\alpha</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>β</mi><annotation encoding="application/x-tex">\beta</annotation></semantics></math>.
+Making the rejection criterion stricter reduces Type I errors but
+inflates Type II errors (Cohen, 1988).</p>
+<p>In his 1956 book <em>Statistical Methods and Scientific
+Inference</em>, Fisher went after the Neyman-Pearson framework with
+sharp criticism, calling the insistence on a pre-specified alternative
+hypothesis "a remarkable example of a mathematical axiomatic development
+which takes no account of the logical basis of statistical inference"
+(Fisher, 1956, p. 95). Again, Fisher viewed the p-value as mere evidence
+and not a decision rule (Fisher, 1956). He claimed that the natural
+sciences continuously accumulate knowledge. They do not simply accept or
+reject claims outright.</p>
+<p>One of Fisher’s more specific grievances concerned the repeated
+sampling assumption that underlies Neyman-Pearson logic. Their framework
+relies on long-run error rates. In other words, if this procedure were
+applied in many repeated experiments, Type I errors would occur at a
+rate
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>α</mi><annotation encoding="application/x-tex">\alpha</annotation></semantics></math>.
+Fisher found this unsuitable for the natural sciences, where most
+experiments are narrow investigations into a specific phenomenon rather
+than instances of an indefinitely repeatable industrial process. He
+argued that controlling errors across a hypothetical series of
+replications had little bearing on what a scientist should conclude from
+the single experiment actually in front of them (Fisher, 1956).</p>
+<p>Neyman’s response stated that inductive reasoning without formal
+error guarantees was subjectivism dressed up as science. The two men
+never reconciled their statistical dispute, and statisticians today are
+still arguing about this frequentist approach to hypothesis testing
+(Lehmann, 1993).</p>
+</section>
+<section id="conclusion" class="level1 unnumbered">
+<h1 class="unnumbered">Conclusion</h1>
+<p>Modern statistical hypothesis testing comes as a result of centuries
+of discovery, debate, and refinement. Early probabilists laid the
+foundation, as De Moivre first revealed the shape of the normal curve,
+Gauss derived it from astronomical observations, and Laplace generalized
+both findings with the Central Limit Theorem, which states that sample
+means always converge to a normal distribution with a large enough
+sample. As experimental research expanded in the early twentieth
+century, Karl Pearson’s chi-square test extended distributional
+comparisons, while Gosset’s t-distribution resolved the additional
+uncertainty introduced by small-sample experiments. Ronald Fisher
+combined these discoveries into a coherent significance testing
+framework, formalizing the null hypothesis and the p-value as a
+continuous measure of evidence against it. Jerzy Neyman and Egon Pearson
+transformed this framework into a formal decision process by introducing
+the alternative hypothesis, Type I and Type II errors, and statistical
+power. The philosophical disagreement between Fisher and Neyman-Pearson
+was never resolved, and the tension between viewing a p-value as a
+measure of evidence and a decision threshold remains a continued debate
+in statistics today.</p>
+<div class="center">
+<p><strong>References</strong></p>
+</div>
+<div class="hangparas">
+<p><span>0.5in</span><span>1</span></p>
+<p>Baird, D. (2005). Significance tests, history and logic of.
+<em>Encyclopedia of Statistical Sciences</em>.
+https://doi.org/10.1002/0471667196.ess2438.pub2</p>
+<p>Box, J. F., &amp; Edwards, A. W. F. (2005). Fisher, Ronald Aylmer.
+<em>Encyclopedia of Biostatistics</em>.
+https://doi.org/10.1002/0470011815.b2a17045</p>
+<p>Cohen, J. (1988). <em>Statistical power analysis for the behavioral
+sciences</em> (2nd ed.). Lawrence Erlbaum.</p>
+<p>Fisher, L. D. (2014). Inference, foundations of. <em>Wiley StatsRef:
+Statistics Reference Online</em>.
+https://doi.org/10.1002/9781118445112.stat05868</p>
+<p>Fisher, R. A. (1925). <em>Statistical methods for research
+workers</em>. Oliver &amp; Boyd.</p>
+<p>Fisher, R. A. (1956). <em>Statistical methods and scientific
+inference</em>. Oliver &amp; Boyd.</p>
+<p>Lehmann, E. L. (1993). The Fisher, Neyman-Pearson theories of testing
+hypotheses: One theory or two? <em>Journal of the American Statistical
+Association, 88</em>(424), 1242–1249.</p>
+<p>Neyman, J. (1937). Outline of a theory of statistical estimation
+based on the classical theory of probability. <em>Philosophical
+Transactions of the Royal Society A, 236</em>, 333–380.</p>
+<p>Neyman, J., &amp; Pearson, E. S. (1933). On the problem of the most
+efficient tests of statistical hypotheses. <em>Philosophical
+Transactions of the Royal Society A, 231</em>, 289–337.</p>
+<p>Pearson, K. (1900). On the criterion that a given system of
+deviations from the probable in the case of a correlated system of
+variables is such that it can be reasonably supposed to have arisen from
+random sampling. <em>The London, Edinburgh, and Dublin Philosophical
+Magazine and Journal of Science, 50</em>(302), 157–175.<br />
+https://doi.org/10.1080/14786440009463897</p>
+<p>Plackett, R. L. (1983). Karl Pearson and the chi-squared test.
+<em>International Statistical Review, 51</em>(1), 59.
+https://doi.org/10.2307/1402731</p>
+<p>Preece, D. A., Ross, G. J. S., &amp; Kirby, P. J. (1988).
+Bortkewitsch’s horse-kicks and the generalised linear model. <em>The
+Statistician, 37</em>(3), 313. https://doi.org/10.2307/2348169</p>
+<p>Read, C. B. (2005). Gosset, William Sealy (“Student”).
+<em>Encyclopedia of Statistical Sciences</em>.
+https://doi.org/10.1002/0471667196.ess0894.pub2</p>
+<p>Salsburg, D. (2014). Hypothesis testing, with an historical
+perspective. <em>Wiley StatsRef: Statistics Reference Online</em>.
+https://doi.org/10.1002/9781118445112.stat05865</p>
+<p>Seneta, E. (2014). De Moivre, Abraham. <em>Wiley StatsRef: Statistics
+Reference Online</em>.
+https://doi.org/10.1002/9781118445112.stat01285</p>
+<p>Stahl, S. (2006). The evolution of the normal distribution.
+<em>Mathematics Magazine, 79</em>(2), 96.
+https://doi.org/10.2307/27642916</p>
+<p>Stigler, S. M. (2002). <em>Statistics on the table</em>. Harvard
+University Press.</p>
+<p>Student. (1908). The probable error of a mean. <em>Biometrika,
+6</em>(1), 1–25.<br />
+https://doi.org/10.2307/2331554</p>
+</div>
+</section>

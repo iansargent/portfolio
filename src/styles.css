@@ -140,6 +140,28 @@ a { color: inherit; text-decoration: none; }
 .article-body h2 { color: var(--navy); font-family: 'Playfair Display', Georgia, serif; font-size: 38px; line-height: 1.15; letter-spacing: -1px; margin: 0 0 20px; }
 .article-body h3 { color: var(--navy); font-family: 'Playfair Display', Georgia, serif; font-size: 25px; line-height: 1.25; margin: 32px 0 14px; }
 .article-body p { color: #343447; font-family: Georgia, 'Times New Roman', serif; font-size: 17px; line-height: 1.82; margin: 0 0 20px; }
+.hypothesis-full-article section { margin-top: 38px; }
+.hypothesis-full-article section { width: 100%; max-width: 760px; margin-right: auto; margin-left: auto; }
+.hypothesis-full-article table { margin-right: auto; margin-left: auto; }
+.hypothesis-full-article .center { margin-top: 58px; padding-top: 28px; border-top: 1px solid #dedbd4; text-align: left; }
+.hypothesis-full-article .center p { margin: 0 0 20px; }
+.hypothesis-full-article .center strong { color: var(--navy); font-family: 'Playfair Display', Georgia, serif; font-size: 38px; line-height: 1.15; }
+.hypothesis-full-article #early-probability .center strong { font-size: 18px; line-height: 1.4; }
+.hypothesis-full-article .hangparas { margin-top: 0; }
+.hypothesis-full-article .hangparas p { padding-left: 24px; text-indent: -24px; color: #666678; font-family: 'DM Mono', monospace; font-size: 12px; line-height: 1.75; }
+.hypothesis-full-article .hangparas p:first-child { display: none; }
+.article-scroll-progress { position: fixed; top: 0; left: 0; z-index: 100; height: 3px; background: var(--tomato); pointer-events: none; will-change: width; }
+.hypothesis-full-article h1 { color: var(--navy); font-family: 'Playfair Display', Georgia, serif; font-size: 38px; line-height: 1.15; letter-spacing: -1px; margin: 0 0 20px; }
+.hypothesis-full-article h2 { color: var(--navy); font-family: 'Playfair Display', Georgia, serif; font-size: 30px; line-height: 1.15; margin: 32px 0 14px; }
+.hypothesis-full-article h3 { color: var(--navy); font-family: 'Playfair Display', Georgia, serif; font-size: 25px; line-height: 1.25; margin: 32px 0 14px; }
+.hypothesis-full-article table { width: 100%; border-collapse: collapse; margin: 24px 0; color: #343447; font-size: 14px; }
+.hypothesis-full-article th, .hypothesis-full-article td { padding: 10px 12px; border-bottom: 1px solid #dedbd4; text-align: left; }
+.hypothesis-full-article th { color: var(--navy); background: #efeee9; font-family: 'DM Mono', monospace; font-size: 11px; }
+.hypothesis-full-article .caption { color: #777789; font-family: 'DM Mono', monospace; font-size: 11px; }
+.hypothesis-full-article math[display="block"] { display: table !important; width: fit-content; max-width: 100%; margin: 24px auto !important; overflow-x: auto; overflow-y: hidden; }
+.hypothesis-full-article p:has(> math[display="block"]) { text-align: center; }
+.hypothesis-full-article math[display="block"] mtable { margin-right: auto; margin-left: auto; }
+.hypothesis-full-article math { font-family: KaTeX_Main, 'Times New Roman', serif; }
 .article-body .article-list { margin: 0 0 20px; padding-left: 22px; color: #343447; font-family: Georgia, 'Times New Roman', serif; font-size: 17px; line-height: 1.82; }
 .article-body .article-list li + li { margin-top: 7px; }
 .article-body strong { color: #24243a; }

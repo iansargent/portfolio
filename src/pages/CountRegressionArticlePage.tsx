@@ -34,12 +34,6 @@ function CountRegressionArticlePage() {
             </div>
           </header>
 
-          <div className="article-resource-bar">
-            <Anchor href="/papers/Count_Regression_Models.Rmd" download className="article-resource-link">
-              <IconFileTypePdf size={18} /> Download R Markdown
-            </Anchor>
-          </div>
-
           <div className="article-body">
             <section>
               <h2>Introduction</h2>
