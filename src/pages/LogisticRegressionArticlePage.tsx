@@ -2,6 +2,8 @@ import { Anchor, Container } from '@mantine/core';
 import { IconArrowLeft, IconFileTypePdf } from '@tabler/icons-react';
 import { Link } from 'react-router-dom';
 import Math from '../components/Math';
+import NextArticleNav from '../components/NextArticleNav';
+import { formatWritingDate, getWriting } from '../data/writings';
 
 function CodeBlock({ code, language = 'r' }: { code: string; language?: string }) {
   return (
@@ -32,6 +34,8 @@ function OutputPlaceholder({
 }
 
 function LogisticRegressionArticlePage() {
+  const writing = getWriting('/writing/logistic-regression');
+
   return (
     <main className="article-page">
       <Container size="lg">
@@ -41,8 +45,8 @@ function LogisticRegressionArticlePage() {
 
         <article className="article logistic-regression-article">
           <header className="article-header">
-            <div className="article-kicker">Statistics · Binary classification</div>
-            <h1>An Introduction to Logistic Regression</h1>
+            <div className="article-kicker">{writing.tags.slice(0, 2).join(' · ')}</div>
+            <h1>{writing.title}</h1>
             <p className="article-deck">
               Modeling graduate admission decisions using my favorite model, 
               then interpreting the results in R as probabilities, odds, and log odds.
@@ -50,6 +54,7 @@ function LogisticRegressionArticlePage() {
             <div className="article-byline">
               <span>By Ian Sargent</span>
               <span>R · glm()</span>
+              <time dateTime={writing.date}>{formatWritingDate(writing.date)}</time>
             </div>
           </header>
 
@@ -306,6 +311,7 @@ admission_data |>
             </section>
           </div>
         </article>
+        <NextArticleNav />
       </Container>
     </main>
   );

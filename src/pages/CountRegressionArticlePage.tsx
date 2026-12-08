@@ -2,6 +2,8 @@ import { Anchor, Container } from '@mantine/core';
 import { IconArrowLeft, IconFileTypePdf } from '@tabler/icons-react';
 import { Link } from 'react-router-dom';
 import Math from '../components/Math';
+import NextArticleNav from '../components/NextArticleNav';
+import { formatWritingDate, getWriting } from '../data/writings';
 
 function CodeBlock({ code }: { code: string }) {
   return (
@@ -13,6 +15,8 @@ function CodeBlock({ code }: { code: string }) {
 }
 
 function CountRegressionArticlePage() {
+  const writing = getWriting('/writing/count-regression-models');
+
   return (
     <main className="article-page">
       <Container size="lg">
@@ -22,8 +26,8 @@ function CountRegressionArticlePage() {
 
         <article className="article count-regression-article">
           <header className="article-header">
-            <div className="article-kicker">Statistics · Count outcomes</div>
-            <h1>Count Regression Models</h1>
+            <div className="article-kicker">{writing.tags.slice(0, 2).join(' · ')}</div>
+            <h1>{writing.title}</h1>
             <p className="article-deck">
               Modeling event frequencies with Poisson, negative binomial, and zero-inflated
               regression in R.
@@ -31,6 +35,7 @@ function CountRegressionArticlePage() {
             <div className="article-byline">
               <span>By Ian Sargent</span>
               <span>R · GLMs</span>
+              <time dateTime={writing.date}>{formatWritingDate(writing.date)}</time>
             </div>
           </header>
 
@@ -318,6 +323,7 @@ function CountRegressionArticlePage() {
             </section>
           </div>
         </article>
+        <NextArticleNav />
       </Container>
     </main>
   );

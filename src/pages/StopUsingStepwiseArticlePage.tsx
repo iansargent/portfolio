@@ -1,8 +1,12 @@
 import { Anchor, Container } from '@mantine/core';
 import { IconArrowLeft } from '@tabler/icons-react';
 import { Link } from 'react-router-dom';
+import NextArticleNav from '../components/NextArticleNav';
+import { formatWritingDate, getWriting } from '../data/writings';
 
 function StopUsingStepwiseArticlePage() {
+  const writing = getWriting('/writing/stop-using-stepwise');
+
   return (
     <main className="article-page">
       <Container size="lg">
@@ -12,14 +16,15 @@ function StopUsingStepwiseArticlePage() {
 
         <article className="article">
           <header className="article-header">
-            <div className="article-kicker">Statistics · Regression modeling</div>
-            <h1>Stop Using Stepwise Regression</h1>
+            <div className="article-kicker">{writing.tags.slice(0, 2).join(' · ')}</div>
+            <h1>{writing.title}</h1>
             <p className="article-deck">
               Why stepwise selection is a poor default for regression modeling, and what to
               consider instead.
             </p>
             <div className="article-byline">
               <span>By Ian Sargent</span>
+              <time dateTime={writing.date}>{formatWritingDate(writing.date)}</time>
             </div>
           </header>
 
@@ -183,6 +188,7 @@ function StopUsingStepwiseArticlePage() {
             </section>
           </div>
         </article>
+        <NextArticleNav />
       </Container>
     </main>
   );
