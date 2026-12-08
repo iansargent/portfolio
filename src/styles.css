@@ -124,6 +124,7 @@ a { color: inherit; text-decoration: none; }
 .writing-card-meta { display: flex; flex-wrap: wrap; gap: 14px; color: var(--tomato); font: 600 10px 'DM Mono', monospace; letter-spacing: 1.2px; }
 .writing-card-tags { display: flex; flex-wrap: wrap; gap: 6px; }
 .writing-card-tags span { padding: 3px 6px; border: 1px solid #e4e1da; border-radius: 3px; color: #777789; font-size: 9px; font-weight: 500; letter-spacing: .3px; }
+.writing-card-date { position: absolute; right: 22px; bottom: 24px; color: #9998a1; font: 10px 'DM Mono', monospace; }
 .writing-card h2 { max-width: 680px; color: var(--navy); font-family: 'Playfair Display', Georgia, serif; font-size: clamp(23px, 2.5vw, 29px); line-height: 1.12; margin: 16px 0 10px; }
 .writing-card p { max-width: 650px; color: #727284; font-size: 14px; line-height: 1.75; }
 .writing-card-link { display: inline-flex; align-items: center; gap: 7px; margin-top: auto; padding-top: 10px; color: var(--navy); font-size: 12px; font-weight: 700; }

@@ -89,8 +89,8 @@ function CountRegressionArticlePage() {
                 <table className="article-table">
                   <thead><tr><th>Statistic</th><th>Result</th></tr></thead>
                   <tbody>
-                    <tr><td>Mean</td><td>About 2.7</td></tr>
-                    <tr><td>Variance</td><td>About 2.7</td></tr>
+                    <tr><td>Mean</td><td>2.73</td></tr>
+                    <tr><td>Variance</td><td>2.79</td></tr>
                   </tbody>
                 </table>
               </div>

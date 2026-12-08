@@ -22,7 +22,6 @@ function WritingPage() {
           {recentWritings.map(writing => (
             <Anchor component={Link} to={writing.path} className="writing-card" key={writing.path}>
               <div className="writing-card-meta">
-                <time dateTime={writing.date}>{formatWritingDate(writing.date)}</time>
                 <div className="writing-card-tags">
                   {writing.tags.map(tag => <span key={tag}>{tag}</span>)}
                 </div>
@@ -30,6 +29,9 @@ function WritingPage() {
               <h2>{writing.title}</h2>
               <p>{writing.description}</p>
               <span className="writing-card-link">Read article <IconArrowRight size={16} /></span>
+              <time className="writing-card-date" dateTime={writing.date}>
+                {formatWritingDate(writing.date)}
+              </time>
             </Anchor>
           ))}
         </div>
