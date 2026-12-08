@@ -34,15 +34,16 @@ function WritingPage() {
             </p>
             <span className="writing-card-link">Read article <IconArrowRight size={16} /></span>
           </Anchor>
-          <article className="writing-card writing-card-placeholder">
-            <div className="writing-card-meta">COMING SOON</div>
-            <h2>Database Normalization: A Practical Guide</h2>
+          <Anchor component={Link} to="/writing/count-regression-models" className="writing-card">
+            <div className="writing-card-meta">
+            </div>
+            <h2>Count Regression Models</h2>
             <p>
-              An upcoming article on organizing relational data, choosing keys, and applying
-              normalization to reduce redundancy.
+              A practical guide to Poisson, negative binomial, and zero-inflated models
+              for event-count outcomes in R.
             </p>
-            <span className="writing-card-link">Content coming soon</span>
-          </article>
+            <span className="writing-card-link">Read article <IconArrowRight size={16} /></span>
+          </Anchor>
         </div>
       </Container>
     </main>

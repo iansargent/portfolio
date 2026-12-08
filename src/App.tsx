@@ -9,6 +9,7 @@ import ProjectsPage from './pages/ProjectsPage';
 import WritingPage from './pages/WritingPage';
 import HypothesisTestingArticlePage from './pages/HypothesisTestingArticlePage';
 import LogisticRegressionArticlePage from './pages/LogisticRegressionArticlePage';
+import CountRegressionArticlePage from './pages/CountRegressionArticlePage';
 
 function App() {
   const location = useLocation();
@@ -33,6 +34,7 @@ function App() {
           <Route path="/writing" element={<WritingPage />} />
           <Route path="/writing/history-of-hypothesis-testing" element={<HypothesisTestingArticlePage />} />
           <Route path="/writing/logistic-regression" element={<LogisticRegressionArticlePage />} />
+          <Route path="/writing/count-regression-models" element={<CountRegressionArticlePage />} />
           <Route
             path="/about"
             element={<AboutPage />}

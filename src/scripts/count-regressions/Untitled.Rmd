@@ -1,0 +1,1111 @@
+---
+title: "Modeling Count Data: Poisson, Negative Binomial, and Zero-Inflated Regression"
+author: "Count Data Regression Tutorial"
+date: "`r Sys.Date()`"
+output:
+  html_document:
+    toc: true
+    toc_depth: 3
+    toc_float: true
+    code_folding: show
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(
+  echo = TRUE,
+  warning = FALSE,
+  message = FALSE,
+  fig.width = 9,
+  fig.height = 5
+)
+
+set.seed(123)
+
+pacman::p_load(tidyverse, MASS, pscl, broom, knitr, rmarkdown, gt)
+
+```
+
+# Introduction
+
+Count variables represent the number of times an event occurs within
+a defined interval or unit of exposure.
+
+Examples include:
+
+- Number of emergency room visits per municipality.
+- Number of traffic accidents per road segment.
+- Number of housing permits issued per year.
+- Number of crimes reported within a geographic area.
+
+Ordinary least squares regression is generally not ideal for
+modeling count outcomes because counts are nonnegative integers,
+often exhibit right-skewed distributions, and may have
+nonconstant variance.
+
+Three commonly used alternatives are:
+
+1. Poisson regression
+2. Negative binomial regression
+3. Zero-inflated regression
+
+The appropriate model depends on the underlying distribution
+of the response variable.
+
+We will simulate three datasets to demonstrate the assumptions,
+diagnostics, and applications of each model.
+
+# Helper functions
+
+Before beginning, we define a few functions that will be used
+throughout the analysis.
+
+## Chi-square goodness-of-fit test
+
+A chi-square goodness-of-fit test compares observed frequencies
+against frequencies expected under a specified probability
+distribution.
+
+For count data, we can compare the observed number of
+observations at each count value against the expected frequencies
+implied by our fitted regression model.
+
+Because observations have different predicted means, we calculate
+the expected frequencies by summing their individual predicted
+probabilities.
+
+We also pool adjacent upper-tail categories when necessary to
+ensure that expected cell frequencies are sufficiently large.
+
+```{r gof-function}
+count_gof <- function(y, prob_matrix, n_parameters) {
+
+  # Observed frequencies for each category
+  # Columns correspond to 0, 1, ..., K-1, and K+
+
+  K <- ncol(prob_matrix) - 1
+
+  observed <- tabulate(
+    pmin(y, K) + 1,
+    nbins = K + 1
+  )
+
+  expected <- colSums(prob_matrix)
+
+  # Pool categories with expected frequencies below 5
+  while (length(expected) > 2 && any(expected < 5)) {
+
+    j <- which(expected < 5)[1]
+
+    if (j == length(expected)) {
+      # Merge the final category with its left neighbor
+      expected[j - 1] <- expected[j - 1] + expected[j]
+      observed[j - 1] <- observed[j - 1] + observed[j]
+
+      expected <- expected[-j]
+      observed <- observed[-j]
+
+    } else {
+      # Merge category with its right neighbor
+      expected[j] <- expected[j] + expected[j + 1]
+      observed[j] <- observed[j] + observed[j + 1]
+
+      expected <- expected[-(j + 1)]
+      observed <- observed[-(j + 1)]
+    }
+  }
+
+  # Pearson chi-square statistic
+  statistic <- sum((observed - expected)^2 / expected)
+
+  # Approximate degrees of freedom:
+  # Number of categories - 1 - estimated parameters
+  df <- length(observed) - 1 - n_parameters
+
+  if (df <= 0) {
+    warning("Insufficient categories for a positive GOF degrees of freedom.")
+    p_value <- NA_real_
+  } else {
+    p_value <- pchisq(
+      statistic,
+      df = df,
+      lower.tail = FALSE
+    )
+  }
+
+  tibble(
+    Chi_Square = statistic,
+    Degrees_Freedom = df,
+    P_Value = p_value,
+    Categories = length(observed)
+  )
+}
+
+
+# Construct probabilities for Poisson and negative binomial
+# regression, with the final column representing K or more.
+
+count_probabilities <- function(mu, K = 10, size = NULL) {
+
+  values <- 0:(K - 1)
+
+  if (is.null(size)) {
+    probabilities <- sapply(
+      values,
+      function(k) dpois(k, lambda = mu)
+    )
+  } else {
+    probabilities <- sapply(
+      values,
+      function(k) dnbinom(k, size = size, mu = mu)
+    )
+  }
+
+  probabilities <- as.matrix(probabilities)
+
+  tail_probability <- 1 - rowSums(probabilities)
+
+  cbind(probabilities, tail_probability)
+}
+
+
+# Print descriptive distribution statistics
+distribution_summary <- function(y) {
+
+  tibble(
+    Mean = mean(y),
+    Variance = var(y),
+    Variance_Mean_Ratio = var(y) / mean(y),
+    Proportion_Zero = mean(y == 0),
+    Maximum = max(y)
+  )
+}
+```
+
+---
+
+# 1. Poisson Regression
+
+## Scenario: Municipal service requests
+
+Suppose we want to examine the number of service requests
+submitted to municipal governments over the course of a year.
+
+We suspect that population size, median household income,
+and population density influence the number of requests.
+
+Because larger municipalities have more residents who can
+submit requests, we also account for population as an
+exposure variable.
+
+### 1.1 Simulating the data
+
+The Poisson distribution is characterized by a single parameter,
+lambda (\(\lambda\)), which represents both its expected value
+and variance.
+
+\[
+E[X] = Var(X) = \lambda
+\]
+
+We generate counts using a Poisson process where the expected
+number of requests depends on municipal characteristics and
+population exposure.
+
+```{r poisson-simulation}
+n <- 1000
+
+poisson_data <- tibble(
+  municipality = 1:n,
+  population = round(runif(n, 2000, 50000)),
+  income = rnorm(n, 65000, 12000),
+  density = runif(n, 50, 1500)) |>
+  mutate(
+    rate = exp(-1.5 + 0.000008 * (income - 65000) + 0.0003 * (density - 500)),
+    exposure = population / 10000,
+    lambda = rate * exposure,
+    service_requests = rpois(n, lambda)
+  )
+
+head(poisson_data)
+```
+
+### 1.2 Examining the distribution
+
+Before fitting a model, we should examine the distribution
+of our dependent variable.
+
+The Poisson distribution assumes that the expected value and
+variance are approximately equal.
+
+If the variance substantially exceeds the mean, this may
+indicate overdispersion and suggest that a negative binomial
+model would be more appropriate.
+
+```{r poisson-diagnostics}
+distribution_summary(poisson_data$service_requests) |> gt()
+
+ggplot(poisson_data, aes(x = service_requests)) +
+  geom_histogram(
+    binwidth = 1,
+    boundary = -0.5,
+    color = "white",
+    fill = "#405B78"
+  ) +
+  labs(
+    title = "Distribution of Municipal Service Requests",
+    x = "Annual Service Requests",
+    y = "Number of Municipalities"
+  ) +
+  theme_minimal()
+```
+
+
+**Interpretation:**
+
+We expect the sample mean and variance to be relatively close.
+
+The variance-to-mean ratio should be approximately 1,
+although sampling variation means they will not be exactly equal.
+
+### 1.3 Chi-square goodness-of-fit test
+
+We now test whether the observed count frequencies are
+consistent with the Poisson distribution implied by our
+regression model.
+
+First, we fit a Poisson model with the appropriate offset.
+
+The offset accounts for differences in population exposure
+without requiring us to estimate a separate coefficient
+for population.
+
+```{r poisson-model}
+poisson_model <- glm(
+  service_requests ~ income + density + offset(log(population / 10000)),
+  family = poisson(link = "log"),
+  data = poisson_data
+)
+
+summary(poisson_model)
+```
+
+Next, we calculate the predicted mean for each municipality
+and use it to generate expected count probabilities.
+
+```{r poisson-gof}
+poisson_mu <- fitted(poisson_model)
+
+poisson_probs <- count_probabilities(
+  mu = poisson_mu,
+  K = 10
+)
+
+poisson_gof <- count_gof(
+  y = poisson_data$service_requests,
+  prob_matrix = poisson_probs,
+  n_parameters = length(coef(poisson_model))
+)
+
+poisson_gof
+```
+
+### 1.3.b Rootogram
+```{r}
+
+# Observed frequencies
+observed <- as.data.frame(
+  table(factor(
+    poisson_data$service_requests,
+    levels = 0:max(poisson_data$service_requests)
+  ))
+)
+
+names(observed) <- c("count", "observed")
+
+observed$count <- as.numeric(as.character(observed$count))
+
+# Expected frequencies under fitted Poisson model
+count_values <- 0:max(poisson_data$service_requests)
+
+expected <- sapply(
+  count_values,
+  function(k) sum(dpois(k, lambda = poisson_mu))
+)
+
+# Combine observed and expected frequencies
+rootogram_data <- tibble(
+  count = count_values,
+  observed = observed$observed,
+  expected = expected
+) |>
+  mutate(
+    root_observed = sqrt(observed),
+    root_expected = sqrt(expected)
+  )
+
+# Traditional hanging rootogram
+
+# Traditional hanging rootogram
+ggplot(rootogram_data, aes(x = count)) +
+  geom_col(
+    aes(
+      y = root_observed - root_expected,
+      fill = root_observed >= root_expected
+    ),
+    width = 0.8
+  ) +
+  geom_hline(yintercept = 0, color = "gray40") +
+  geom_line(
+    aes(y = root_expected),
+    color = "#C27A45",
+    linewidth = 1.1
+  ) +
+  scale_fill_manual(
+    values = c("#405B78", "#C27A45"),
+    labels = c("Fewer than expected", "More than expected"),
+    name = "Observed frequency"
+  ) +
+  labs(
+    title = "Hanging Rootogram: Poisson Regression",
+    subtitle = "Differences between observed and expected frequencies",
+    x = "Service Requests",
+    y = "Difference in Square-Root Frequencies"
+  ) +
+  scale_x_continuous(breaks = count_values) +
+  theme_minimal()
+
+
+
+
+```
+
+
+
+**Interpreting the test:**
+
+- Null hypothesis: The observed count frequencies are consistent
+  with the fitted Poisson regression model.
+- Alternative hypothesis: The observed frequencies differ from
+  those expected under the fitted model.
+- A small p-value suggests evidence of lack of fit.
+
+A large p-value does not prove that the Poisson distribution
+is correct. It simply means that we do not find sufficient
+evidence to reject the model.
+
+### 1.4 Interpreting the regression
+
+Our model estimates the relationship between municipal
+characteristics and the rate of service requests.
+
+Because we use a log link, coefficients represent changes
+in the log expected count rate.
+
+Exponentiating coefficients gives incidence rate ratios (IRRs).
+
+```{r poisson-interpretation}
+poisson_irr <- tidy(poisson_model) |>
+  mutate(
+    IRR = exp(estimate),
+    Lower_95 = exp(estimate - 1.96 * std.error),
+    Upper_95 = exp(estimate + 1.96 * std.error)
+  )
+
+poisson_irr |> 
+  dplyr::select(term, estimate, std.error, IRR, Lower_95, Upper_95)
+```
+
+**Interpretation:**
+
+An IRR greater than 1 indicates a positive association
+with the expected event rate.
+
+An IRR below 1 indicates a negative association.
+
+For example, an IRR of 1.10 indicates that a one-unit
+increase in the predictor is associated with a 10% increase
+in the expected event rate, holding other variables constant.
+
+The exposure offset ensures that we are modeling service
+requests relative to population rather than simply predicting
+larger counts in larger municipalities.
+
+---
+
+# 2. Negative Binomial Regression
+
+## Scenario: Traffic accidents across road segments
+
+Suppose we want to examine the number of traffic accidents
+occurring along different road segments.
+
+We suspect that accidents are influenced by traffic volume,
+road length, speed limits, and the proportion of intersections.
+
+Traffic accidents often exhibit overdispersion.
+
+For example, a small number of road segments may experience
+disproportionately high accident counts due to unobserved
+characteristics such as road design, driver behavior, or
+environmental conditions.
+
+### 2.1 Simulating the data
+
+The negative binomial distribution extends the Poisson
+distribution by introducing an additional dispersion parameter.
+
+Its variance is:
+
+\[
+Var(X) = \mu + \frac{\mu^2}{\theta}
+\]
+
+where:
+
+- \(\mu\) is the expected count.
+- \(\theta\) is the dispersion parameter.
+
+Unlike the Poisson distribution, the negative binomial
+allows the variance to exceed the expected value.
+
+We simulate this dataset using a relatively small theta
+to introduce substantial overdispersion.
+
+```{r nb-simulation}
+n <- 1000
+
+nb_data <- tibble(
+  road_segment = 1:n,
+  road_length = runif(n, 0.5, 10),
+  traffic_volume = runif(n, 500, 20000),
+  speed_limit = sample(
+    c(25, 30, 35, 40, 45, 50, 55, 65),
+    n, replace = TRUE
+  ),
+  intersections = runif(n, 0, 15)
+) |>
+  mutate(
+    # Expected accident rate
+    rate = exp(
+      -2 +
+        0.00004 * (traffic_volume - 10000) +
+        0.025 * (speed_limit - 40) +
+        0.06 * intersections
+    ),
+
+    # Road length as exposure
+    exposure = road_length,
+
+    # Expected accident count
+    mu = rate * exposure,
+
+    # Generate overdispersed accident counts
+    accidents = rnbinom(
+      n,
+      size = 1.5,
+      mu = mu
+    )
+  )
+
+head(nb_data)
+```
+
+
+### 2. Examining the distribution
+
+First, compare the sample mean and variance of the accident counts.
+
+The first step is to compare the sample mean and variance.
+
+Under a Poisson distribution, these values should be
+approximately equal.
+
+If the variance is substantially larger than the mean,
+the data may exhibit overdispersion.
+
+```{r nb-diagnostics}
+distribution_summary(nb_data$accidents)
+
+ggplot(nb_data, aes(x = accidents)) +
+  geom_histogram(
+    binwidth = 1,
+    boundary = -0.5,
+    color = "white",
+    fill = "#C27A45"
+  ) +
+  labs(
+    title = "Distribution of Traffic Accidents",
+    x = "Annual Accidents",
+    y = "Number of Road Segments"
+  ) +
+  theme_minimal()
+```
+
+**Interpretation:**
+
+We expect the variance-to-mean ratio to exceed 1.
+
+This suggests that a Poisson model may underestimate
+the variability in accident counts.
+
+However, the variance-to-mean ratio is a diagnostic,
+not a formal test of overdispersion.
+
+### 2.3 Fit a Poisson model as a baseline
+
+Before moving to negative binomial regression, it is useful
+to fit a Poisson model and examine whether overdispersion
+is present.
+
+One simple diagnostic is the ratio of residual deviance
+to residual degrees of freedom.
+
+Values substantially greater than 1 can indicate
+overdispersion.
+
+```{r nb-poisson-baseline}
+nb_poisson <- glm(
+  accidents ~ traffic_volume + speed_limit +
+    intersections +
+    offset(log(exposure)),
+  family = poisson(link = "log"),
+  data = nb_data
+)
+
+poisson_dispersion <- sum(
+  residuals(nb_poisson, type = "pearson")^2
+) / df.residual(nb_poisson)
+
+poisson_dispersion
+```
+
+**Interpretation:**
+
+A dispersion statistic substantially greater than 1
+suggests that the Poisson model does not adequately
+account for the variability in the data.
+
+This provides motivation for considering a negative
+binomial model.
+
+### 2.4 Fit a negative binomial model
+
+We now fit a negative binomial regression using
+`glm.nb()` from the MASS package.
+
+Unlike Poisson regression, the negative binomial model
+estimates an additional dispersion parameter, theta.
+
+```{r nb-model}
+nb_model <- glm.nb(
+  accidents ~ traffic_volume + speed_limit +
+    intersections +
+    offset(log(exposure)),
+  data = nb_data
+)
+
+summary(nb_model)
+
+# Estimated dispersion parameter
+nb_model$theta
+```
+
+A larger theta approaches the Poisson limit, while
+smaller values allow for greater overdispersion.
+
+### 2.5 Chi-square goodness-of-fit test
+
+We can now evaluate whether the observed frequencies
+are consistent with the fitted negative binomial model.
+
+The expected probabilities are calculated using the
+predicted means and the estimated dispersion parameter.
+
+```{r nb-gof}
+nb_mu <- fitted(nb_model)
+
+nb_probs <- count_probabilities(
+  mu = nb_mu,
+  size = nb_model$theta,
+  K = 10
+)
+
+nb_gof <- count_gof(
+  y = nb_data$accidents,
+  prob_matrix = nb_probs,
+  n_parameters = length(coef(nb_model)) + 1
+)
+
+nb_gof
+```
+
+**Interpretation:**
+
+As before, a large p-value indicates that we do not
+find sufficient evidence to reject the fitted model.
+
+We also expect the negative binomial model to provide
+a more appropriate description of the observed variability
+than the Poisson baseline.
+
+### 2.6 Interpreting the regression
+
+We exponentiate coefficients to obtain incidence rate ratios.
+
+```{r nb-interpretation}
+nb_irr <- tidy(nb_model) |> 
+  mutate(
+    IRR = exp(estimate),
+    Lower_95 = exp(estimate - 1.96 * std.error),
+    Upper_95 = exp(estimate + 1.96 * std.error)
+  )
+
+nb_irr |> 
+  dplyr::select(term, estimate, std.error, IRR, Lower_95, Upper_95) |>
+  kable(digits = 10)
+```
+
+**Interpretation:**
+
+The interpretation of incidence rate ratios is the same
+as in Poisson regression.
+
+The important distinction is that the negative binomial
+model accommodates additional variability that the Poisson
+model cannot capture.
+
+This makes it especially useful for count data where
+unobserved heterogeneity or clustering produces
+overdispersion.
+
+---
+
+# 3. Zero-Inflated Poisson Regression
+
+## Scenario: Hospital visits across communities
+
+Suppose we want to examine the number of annual hospital
+visits across different communities.
+
+Some communities may have zero hospital visits because
+of structural circumstances, such as limited access to
+healthcare facilities or different reporting patterns.
+
+Other communities may have zero visits simply by chance,
+even though they are part of the underlying count process.
+
+This creates two distinct processes:
+
+1. A zero-generating process determines whether an observation
+   belongs to a group that cannot experience the event.
+2. A count-generating process determines the number of events
+   for observations that are susceptible to experiencing them.
+
+A zero-inflated Poisson model accounts for both processes.
+
+### 3.1 Simulating the data
+
+We simulate a dataset with an intentionally high proportion
+of zeros.
+
+The probability of belonging to the structural-zero group
+depends on insurance coverage and healthcare accessibility.
+
+For observations outside the structural-zero group,
+hospital visits follow a Poisson distribution.
+
+```{r zip-simulation}
+n <- 1500
+
+zip_data <- tibble(
+  community = 1:n,
+
+  population = round(
+    runif(n, 3000, 60000)
+  ),
+
+  insurance = runif(n, 0.55, 0.98),
+
+  accessibility = runif(n, 0, 1),
+
+  poverty = runif(n, 0.05, 0.35)
+) |>
+
+  mutate(
+    exposure = population / 10000,
+
+    # Probability of belonging to the structural-zero group
+    # Higher insurance and accessibility reduce structural zeros
+    zero_probability = plogis(
+      1.2 -
+      2.0 * insurance -
+      2.0 * accessibility
+    ),
+
+    # Expected count rate among susceptible communities
+    rate = exp(
+      -1.2 +
+      0.8 * poverty +
+      0.5 * accessibility
+    ),
+
+    mu = rate * exposure,
+
+    # Structural zero indicator
+    structural_zero = rbinom(
+      n,
+      size = 1,
+      prob = zero_probability
+    ),
+
+    # Generate observed count
+    hospital_visits = ifelse(
+      structural_zero == 1,
+      0,
+      rpois(n, lambda = mu)
+    )
+  )
+
+head(zip_data)
+```
+
+### 3.2 Examining the distribution
+
+The first step is to examine the number of zeros.
+
+Zero-inflated models are useful when the observed data
+contain more zeros than would reasonably be expected
+under a conventional count distribution.
+
+```{r zip-diagnostics}
+distribution_summary(zip_data$hospital_visits)
+
+mean(zip_data$hospital_visits == 0)
+
+ggplot(zip_data, aes(x = hospital_visits)) +
+  geom_histogram(
+    binwidth = 1,
+    boundary = -0.5,
+    color = "white",
+    fill = "#668C78"
+  ) +
+  labs(
+    title = "Distribution of Annual Hospital Visits",
+    x = "Annual Hospital Visits",
+    y = "Number of Communities"
+  ) +
+  theme_minimal()
+```
+
+### 3.3 Compare observed and expected zeros
+
+Before fitting the zero-inflated model, we can examine
+whether a conventional Poisson model adequately predicts
+the observed proportion of zeros.
+
+The probability of observing zero under a Poisson
+distribution is:
+
+\[
+P(X=0)=e^{-\mu}
+\]
+
+We compare the observed number of zeros against the
+number predicted by the Poisson model.
+
+```{r zip-zero-comparison}
+zip_poisson <- glm(
+  hospital_visits ~ insurance + accessibility + poverty +
+    offset(log(exposure)),
+  family = poisson(link = "log"),
+  data = zip_data
+)
+
+expected_zeros <- sum(
+  exp(-fitted(zip_poisson))
+)
+
+zero_comparison <- tibble(
+  Observed_Zeros = sum(zip_data$hospital_visits == 0),
+  Expected_Zeros_Poisson = expected_zeros,
+  Observed_Proportion = mean(zip_data$hospital_visits == 0),
+  Expected_Proportion = mean(exp(-fitted(zip_poisson)))
+)
+
+zero_comparison |>
+  kable(digits = 3)
+```
+
+**Interpretation:**
+
+If the observed number of zeros substantially exceeds
+the number predicted by the Poisson model, this suggests
+that the data may contain excess zeros.
+
+However, excess zeros alone do not prove that a
+zero-inflated model is appropriate. Other forms of
+heterogeneity or an incorrect mean structure may also
+produce excess zeros.
+
+### 3.4 Fit a zero-inflated Poisson model
+
+The `zeroinfl()` function from the pscl package estimates
+both components of the model.
+
+The first formula specifies the count-generating process.
+
+The second formula, separated by `|`, specifies the
+zero-inflation process.
+
+We include an exposure offset in the count component.
+
+```{r zip-model}
+zip_model <- zeroinfl(
+  hospital_visits ~ insurance + accessibility + poverty +
+    offset(log(exposure)) |
+    insurance + accessibility,
+  data = zip_data,
+  dist = "poisson"
+)
+
+summary(zip_model)
+```
+
+The model estimates two separate sets of coefficients:
+
+**Count component**
+
+Models the expected number of hospital visits among
+observations that are not structural zeros.
+
+**Zero-inflation component**
+
+Models the probability of belonging to the structural-zero
+group.
+
+Importantly, the zero-inflation component uses a logit link
+by default.
+
+### 3.5 Chi-square goodness-of-fit test
+
+We now calculate the expected probabilities under the
+fitted zero-inflated model.
+
+For a zero-inflated Poisson distribution:
+
+\[
+P(X=0)=\pi+(1-\pi)e^{-\mu}
+\]
+
+For positive counts:
+
+\[
+P(X=k)=(1-\pi)
+\frac{e^{-\mu}\mu^k}{k!}
+\]
+
+where:
+
+- \(\pi\) is the probability of belonging to the
+  structural-zero group.
+- \(\mu\) is the expected count among the susceptible group.
+
+We combine the probabilities from both processes
+to calculate the expected count frequencies.
+
+```{r zip-gof}
+zip_mu <- predict(zip_model, type = "count")
+
+zip_pi <- predict(zip_model, type = "zero")
+
+K <- 10
+
+zip_probs <- count_probabilities(
+  mu = zip_mu,
+  K = K
+)
+
+# Adjust the ordinary Poisson probabilities:
+# Structural-zero probability is added to P(X = 0).
+zip_probs <- zip_probs * (1 - zip_pi)
+
+zip_probs[, 1] <- zip_probs[, 1] + zip_pi
+
+zip_gof <- count_gof(
+  y = zip_data$hospital_visits,
+  prob_matrix = zip_probs,
+  n_parameters = length(coef(zip_model))
+)
+
+zip_gof
+```
+
+**Interpretation:**
+
+A large p-value suggests that the observed frequencies
+are reasonably consistent with those expected under
+the fitted zero-inflated model.
+
+This evaluates the overall count distribution, including
+the excess zeros and the positive count frequencies.
+
+### 3.6 Interpreting the regression
+
+The two model components require different interpretations.
+
+For the count component, exponentiating coefficients
+produces incidence rate ratios.
+
+For the zero-inflation component, exponentiating coefficients
+produces odds ratios for belonging to the structural-zero
+group.
+
+```{r zip-interpretation}
+# Extract count component
+zip_count_irr <- tidy(
+  zip_model,
+  component = "count"
+) |>
+  mutate(
+    IRR = exp(estimate),
+    Lower_95 = exp(estimate - 1.96 * std.error),
+    Upper_95 = exp(estimate + 1.96 * std.error)
+  )
+
+zip_count_irr |>
+  dplyr::select(term, estimate, std.error, IRR, Lower_95, Upper_95) |>
+  kable(digits = 4)
+
+# Extract zero-inflation component
+zip_zero_or <- tidy(
+  zip_model,
+  component = "zero"
+) |>
+  mutate(
+    Odds_Ratio = exp(estimate),
+    Lower_95 = exp(estimate - 1.96 * std.error),
+    Upper_95 = exp(estimate + 1.96 * std.error)
+  )
+
+zip_zero_or |>
+  select(term, estimate, std.error, Odds_Ratio,
+         Lower_95, Upper_95) |>
+  kable(digits = 4)
+```
+
+**Interpretation:**
+
+For the count component:
+
+- An IRR greater than 1 indicates a higher expected
+  event rate among susceptible communities.
+- An IRR below 1 indicates a lower expected event rate.
+
+For the zero-inflation component:
+
+- An odds ratio greater than 1 indicates higher odds
+  of belonging to the structural-zero group.
+- An odds ratio below 1 indicates lower odds.
+
+The two components describe different processes and
+should not be interpreted interchangeably.
+
+---
+
+# 4. Comparing the three models
+
+We can summarize the distributional characteristics
+and goodness-of-fit results from all three examples.
+
+```{r model-comparison}
+model_comparison <- bind_rows(
+
+  poisson_gof |>
+    mutate(Model = "Poisson"),
+
+  nb_gof |>
+    mutate(Model = "Negative Binomial"),
+
+  zip_gof |>
+    mutate(Model = "Zero-Inflated Poisson")
+
+) |>
+  select(Model, Chi_Square, Degrees_Freedom, P_Value)
+
+model_comparison |>
+  kable(digits = 4)
+```
+
+We can also compare the fundamental characteristics
+of the three simulated response variables.
+
+```{r distribution-comparison}
+distribution_comparison <- bind_rows(
+
+  distribution_summary(poisson_data$service_requests) |>
+    mutate(Model = "Poisson"),
+
+  distribution_summary(nb_data$accidents) |>
+    mutate(Model = "Negative Binomial"),
+
+  distribution_summary(zip_data$hospital_visits) |>
+    mutate(Model = "Zero-Inflated Poisson")
+
+) |>
+  select(Model, everything())
+
+distribution_comparison |>
+  kable(digits = 3)
+```
+
+## Choosing the appropriate model
+
+The following framework summarizes the primary
+considerations when choosing a count regression model.
+
+| Characteristic | Poisson | Negative Binomial | Zero-Inflated |
+|---|---|---|---|
+| Count outcome | Yes | Yes | Yes |
+| Mean approximately equal to variance | Yes | Not required | Not required |
+| Overdispersion | No (conditional on predictors) | Yes | Can accommodate it |
+| Excess zeros | Not specifically | Not specifically | Yes |
+| Separate zero-generating process | No | No | Yes |
+| Exposure offset | Yes | Yes | Yes, in count component |
+
+### Practical decision framework
+
+1. Start by examining the distribution of the response variable.
+2. Compare the mean and variance to assess potential overdispersion.
+3. Examine the frequency of zeros and compare it to model-based expectations.
+4. Fit a Poisson model as a baseline.
+5. If there is substantial overdispersion, consider negative binomial regression.
+6. If there is a plausible separate zero-generating process and excess zeros, consider a zero-inflated model.
+7. Evaluate model fit, residuals, and predictive performance before making a final selection.
+
+# Conclusion
+
+Count regression models provide a flexible framework for
+analyzing outcomes that represent the frequency of events.
+
+Poisson regression is a natural starting point when the
+conditional mean and variance are approximately equal.
+
+Negative binomial regression extends this framework by
+allowing for overdispersion, making it useful when the
+observed variability exceeds what a Poisson model can
+reasonably accommodate.
+
+Zero-inflated models go a step further by recognizing
+that zeros may arise from two different underlying
+processes: a structural-zero process and an ordinary
+count-generating process.
+
+The key takeaway is that model selection should be
+guided by the data-generating process, distributional
+assumptions, and evidence of model fit rather than
+simply choosing the model that produces the smallest
+p-value.
+
+
+
+
