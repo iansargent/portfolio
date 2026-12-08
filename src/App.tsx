@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
 import { Route, Routes, useLocation } from 'react-router-dom';
+import ArticleScrollProgress from './components/ArticleScrollProgress';
 import PlaceholderPage from './components/PlaceholderPage';
 import SiteHeader from './components/SiteHeader';
 import AboutPage from './pages/AboutPage';
@@ -10,6 +11,7 @@ import WritingPage from './pages/WritingPage';
 import HypothesisTestingArticlePage from './pages/HypothesisTestingArticlePage';
 import LogisticRegressionArticlePage from './pages/LogisticRegressionArticlePage';
 import CountRegressionArticlePage from './pages/CountRegressionArticlePage';
+import StopUsingStepwiseArticlePage from './pages/StopUsingStepwiseArticlePage';
 
 function App() {
   const location = useLocation();
@@ -25,6 +27,7 @@ function App() {
 
   return (
     <div className="site-shell">
+      {location.pathname.startsWith('/writing/') && <ArticleScrollProgress />}
       <SiteHeader />
       <main>
         <Routes>
@@ -35,6 +38,7 @@ function App() {
           <Route path="/writing/history-of-hypothesis-testing" element={<HypothesisTestingArticlePage />} />
           <Route path="/writing/logistic-regression" element={<LogisticRegressionArticlePage />} />
           <Route path="/writing/count-regression-models" element={<CountRegressionArticlePage />} />
+          <Route path="/writing/stop-using-stepwise" element={<StopUsingStepwiseArticlePage />} />
           <Route
             path="/about"
             element={<AboutPage />}

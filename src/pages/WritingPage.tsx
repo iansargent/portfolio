@@ -44,6 +44,15 @@ function WritingPage() {
             </p>
             <span className="writing-card-link">Read article <IconArrowRight size={16} /></span>
           </Anchor>
+          <Anchor component={Link} to="/writing/stop-using-stepwise" className="writing-card">
+            <div className="writing-card-meta">
+            </div>
+            <h2>Stop Using Stepwise Regression</h2>
+            <p>
+              A critique of stepwise regression and an introduction to better model selection strategies.
+            </p>
+            <span className="writing-card-link">Read article <IconArrowRight size={16} /></span>
+          </Anchor>
         </div>
       </Container>
     </main>
